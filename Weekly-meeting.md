@@ -3,6 +3,12 @@ We typically have a weekly meeting every Friday at 15:00 UTC.
 
 ## Past meetings
 
+### Workgroup call 2025-10-31 (15:00 UTC)
+* Summarized previous Tech-call meetings and reiterated PVC and CRD design.
+* Will start a break down of work items in Discussions for valkey-operator v0.1.0.
+* Will move Slack discussions and general ideas to Github Discussions.
+* Look into e2e testing and CRD wrapping.
+
 ### Tech call 2025-10-24 (15:00 UTC)
 * Github's Discussions enabled. We will move the Slack discussions we like to keep here.
 * Initial CRD approved and merged, but will be evolved.
