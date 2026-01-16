@@ -1,9 +1,31 @@
 # Weekly meeting schedule
-We typically have a weekly meeting every Friday at 15:00 UTC.
+We typically have a weekly meeting every Friday at 16:00 UTC.
 
 ## Past meetings
 
+### Workgroup call 2026-01-16 (16:00 UTC)
+
+- Improving local development
+  - Make it easier to develop on the operator locally
+  - Follow up with #32 and the comment around devcontainers (development environments in a container)
+  - Any Docker references should mention Podman as an alternative
+  - Contribution QUICK_START.md: "Got a PR to raise? Follow these steps:..."
+  - Any documentation in kubebuilder for reloading a controller? Try to stick to what kubebuilder suggests given we back onto them
+  - Change references of minikube to kind (possibly in CONTRIBUTING.md)
+- CRD Design
+  - Joe to take some time in February to come up with some concrete CRD proposals, so that we can use them as a reference point
+- StatefulSet implementation
+  - Reiterated that a ValkeyNode CRD could abstract away the StatefulSet and Deployment implementation
+- Volumes
+  - Avoid volumes in volumeClaimTemplate
+  - Have the operator create the volume before StatefulSet/Deployment; reference the managed volume in `volumes`
+- Handling master on cluster failover
+  - Where should the failover logic sit?
+  - If it's a proactive failover (pod being rescheduled), Operator should handle the process to make that failover as least disruptive as possible
+  - If it's a reactive failover (pod disappears), if Cluster manages this already then keep it within Cluster - avoid Operator conflicting with established processes already
+
 ### Workgroup call 2025-10-31 (15:00 UTC)
+
 * Summarized previous Tech-call meetings and reiterated PVC and CRD design.
 * Will start a break down of work items in Discussions for valkey-operator v0.1.0.
 * Will move Slack discussions and general ideas to Github Discussions.
