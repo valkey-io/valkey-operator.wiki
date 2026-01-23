@@ -3,7 +3,21 @@ We typically have a weekly meeting every Friday at 16:00 UTC.
 
 ## Past meetings
 
-### Workgroup call 2026-01-16 (16:00 UTC)
+### Workgroup call 2026-01-23 (15:00 UTC)
+
+- Introducing X. Li to the project, status update, priorities
+- 0.1.0 release
+  - Needed some GH issues grouped into the 0.1.0 project to visualise progress
+    - @jdheyburn does not have this ability
+  - We are nearly there for 0.1.0, some items are outstanding preventing 0.1.0
+- Future releases roadmap (0.2.0)
+  - Starting to think about what to include for 0.2.0:
+    - Any day 2 operations ideas/issues that get surfaced
+    - Higher degree of confidence that the operator manages Cluster ops
+- @jdheyburn produced an RFC for CRD designs beyond ValkeyCluster
+  - https://github.com/valkey-io/valkey-operator/pull/63
+
+### Tech call 2026-01-16 (16:00 UTC)
 
 - Improving local development
   - Make it easier to develop on the operator locally
