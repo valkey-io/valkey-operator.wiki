@@ -5,7 +5,12 @@ We typically have a weekly meeting every Friday at 16:00 UTC.
 
 ### Workgroup call 2026-01-23 (15:00 UTC)
 
-- Introducing X. Li to the project, status update, priorities
+- Introducing X. Li (Reddit) to the project, status update, priorities
+  - Exclusively Valkey Cluster
+  - Want to split into smaller Valkey Clusters (away from one large)
+  - Require cross-cluster connection and traffic
+  - POC done with nodePorts, would like to contribute
+  - Advised to create a discussion once a design is in place so that community can feedback and agree on direction
 - 0.1.0 release
   - Needed some GH issues grouped into the 0.1.0 project to visualise progress
     - @jdheyburn does not have this ability
