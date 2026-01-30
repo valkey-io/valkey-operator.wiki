@@ -3,6 +3,16 @@ We typically have a weekly meeting every Friday at 16:00 UTC.
 
 ## Past meetings
 
+### Tech call 2026-01-30 (16:00 UTC)
+
+- 0.1.0 release
+  - We are nearly there for 0.1.0, talked about outstanding items.
+  - Lets skip TLS in 0.1.0, will fit in 0.2.0.
+  - We might need to improve the documentation, describe what configs that are used/unused before releasing 0.1.0.
+  - Release machinery. Investigate what we need. Support Ben Kochie who started to look into this.
+- Quick walk-through of open PRs
+  - Some knowledge sharing
+
 ### Workgroup call 2026-01-23 (15:00 UTC)
 
 - Introducing X. Li (Reddit) to the project, status update, priorities
