@@ -3,6 +3,24 @@ We typically have a weekly meeting every Friday at 16:00 UTC.
 
 ## Past meetings
 
+### Tech call 2026-02-06 (16:00 UTC)
+
+- Meeting visibility, not open to the public
+  - Roberto to investigate this, and look into where historical meetings can be retrieved without obstacles
+- CRD design
+  - Joe demo'd a POC of ValkeyNode
+    - Will raise its own RFC and poll for whether it should be implemented
+- Yang to raise a poll for resharding PR
+- Valkey Operator Marketing
+  - Identifying opportunities to market the operator
+  - Focus should be on the software for now this early on, but plan for opporunities
+- 1.0 Release
+  - Understand what we would want in a 1.0 Release
+    - "production ready Valkey Cluster"
+    - What does "production ready" mean?
+      - RFC to propose this, then implement from there
+  - Kyle to work to get the RFC ratified + a project board created for 1.0.0, aiming for ~ 16th Feb
+
 ### Tech call 2026-01-30 (16:00 UTC)
 
 - 0.1.0 release
