@@ -13,6 +13,7 @@ We typically have a weekly meeting every Friday at 16:00 UTC.
       - Static configs (read once on pod start)
     - Persistence via Volumes
       - Allow data to persist during pod rolls
+    - Affinities to avoid colocating nodes of a shard together
   - Cluster resharding (@Yang)
   - Batteries-included users (user for metrics-exporter, operator admin, etc)
   - Building operator container images, artifact pipeline (@Ben)
