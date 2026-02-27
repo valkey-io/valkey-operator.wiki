@@ -3,6 +3,39 @@ We typically have a weekly meeting every Friday at 16:00 UTC.
 
 ## Past meetings
 
+### Tech call 2026-02-27 (16:00 UTC)
+
+- Discussed release plans
+- Joe moved 0.2 items to 0.1, we should only release 0.1 when we're happy with it
+- What to include in 0.1? We discussed
+  - ValkeyNode implementation (@Joe is working on this actively), it blocks:
+    - Configuration management, we should aim for this in 2 PRs:
+      - Static configs (read once on pod start)
+    - Persistence via Volumes
+      - Allow data to persist during pod rolls
+  - Cluster resharding (@Yang)
+  - Batteries-included users (user for metrics-exporter, operator admin, etc)
+  - Building operator container images, artifact pipeline (@Ben)
+- What to include for 1.0? We discussed:
+  - Additional Valkey CRDs for Standalone, Replication (Operator + Sentinel)
+    - Hopeful that once ValkeyNode is in place, we should be able to start iterating on these
+  - Live configs (do not make it necessary to roll pods when configs change)
+  - Observability
+    - Metrics at the very least
+    - @Ben suggested that we should revisit good Status outputs, since they can be reused in kube-state-metrics
+      - Expose as much of the internal state of operator activities
+    - Ensure logging is up to scratch (can it be _too_ verbose?)
+    - Exclude tracing
+  - Helm-charts for deploying the operator
+    - Operator includes basics for deploying to k8s, however we should provide a helm chart to package everything nicely
+    - Should be in the valkey-helm repo
+  - Documentation strategy (@Roberto - valkey-docs as a location for docs, consistency with remainder of the Valkey brand)
+    - Including user guides on getting started with development, etc
+  - Enhance e2e testing with more failure handling (introducing chaos)
+    - We all agreed that we could spend some more time deliberately breaking things and seeing what happens)
+- Perhaps not necessary for 1.0
+  - Volume expansion when % full
+
 ### Tech call 2026-02-06 (16:00 UTC)
 
 - Meeting visibility, not open to the public
