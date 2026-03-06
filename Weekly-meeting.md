@@ -3,6 +3,29 @@ We typically have a weekly meeting every Friday at 16:00 UTC.
 
 ## Past meetings
 
+### Tech call 2026-03-06 (16:00 UTC)
+
+- Welcoming Deepak to the meeting
+- Discussed open PRs
+  - [Shard rebalancing](https://github.com/valkey-io/valkey-operator/pull/100/changes)
+    - Supports just scale outs for now, scale ins will be in follow up PR
+    - @Joe will play around with it locally before approval
+  - [Image publishing](https://github.com/valkey-io/valkey-operator/pull/102/changes)
+    - Look to [valkey-automation](https://github.com/valkey-io/valkey-release-automation)) repo for how that is set up to publish an image
+    - @Ben to take this
+  - [ValkeyNode initial PR](https://github.com/valkey-io/valkey-operator/pull/94)
+    - Ready for review, already approved, will leave it for the weekend for any other reviewers before merging
+- Open Issues
+  - [Generic sidecar](https://github.com/valkey-io/valkey-operator/issues/62)
+    - Joe proposed a solution to allow for exporter container to be customised, while allowing for extra containers to be injected
+    - Matthew to review
+  - [Cluster cannot recover from deleted deployment](https://github.com/valkey-io/valkey-operator/issues/103)
+    - Issue author to review the draft PR to see if that fixes it for them
+- Once container images are published, we can start work on the helm chart
+- Timelines for 0.1 and 1.0
+
+**Meeting time from next week will be at 15:00 UTC**
+
 ### Tech call 2026-02-27 (16:00 UTC)
 
 - Discussed release plans
