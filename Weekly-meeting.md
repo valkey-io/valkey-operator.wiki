@@ -39,6 +39,7 @@ We typically have a weekly meeting every Friday at 16:00 UTC.
     - Affinities to avoid colocating nodes of a shard together
   - Cluster resharding (@Yang)
   - Batteries-included users (user for metrics-exporter, operator admin, etc)
+    [Issue](https://github.com/valkey-io/valkey-operator/issues/110)
   - Building operator container images, artifact pipeline (@Ben)
 - What to include for 1.0? We discussed:
   - Additional Valkey CRDs for Standalone, Replication (Operator + Sentinel)
