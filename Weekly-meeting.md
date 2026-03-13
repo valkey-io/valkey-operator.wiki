@@ -3,6 +3,30 @@ We typically have a weekly meeting every Friday at 16:00 UTC.
 
 ## Past meetings
 
+### Tech call 2026-03-13 (15:00 UTC)
+
+- Discussed open PRs:
+  - [ValkeyNode integration with ValkeyCluster](https://github.com/valkey-io/valkey-operator/pull/113)
+    - In review currently
+  - [Container overrides / additional containers (strategic merge patch)](https://github.com/valkey-io/valkey-operator/pull/108)
+    - Consider podTemplateSpec instead? Seems to be indifferent really
+    - Weigh up pros/cons quickly (Joe will take a look)
+  - [fix race condition between forget and failover](https://github.com/valkey-io/valkey-operator/pull/105)
+    - Agreed to get this merged
+    - Pending status checks and trivial comments, will be merged in
+  - [Container image publishing](https://github.com/valkey-io/valkey-operator/pull/102)
+    - Pending help from a Valkey org admin to expose credentials for pushing to registry
+  - [Build info metric](https://github.com/valkey-io/valkey-operator/pull/106)
+    - Pending review
+- Operator version as annotation on resources created
+  - For troubleshooting user issues, (what version of the operator was this deployed with?)
+  - Updates to resources may cause resources to churn unnecessarily for a trivial change
+  - Perhaps we should have a higher level means of investigating user issues
+- Live updates to user ACLs that don't involve a pod roll
+  - Co-incides with applying configs live
+  - Might be worth bundling the both of these in together given they are similar
+  - Worth picking up once ValkeyNode in integrated
+
 ### Tech call 2026-03-06 (16:00 UTC)
 
 - Welcoming Deepak to the meeting
