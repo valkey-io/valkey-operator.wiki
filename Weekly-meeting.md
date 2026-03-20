@@ -3,6 +3,31 @@ We typically have a weekly meeting every Friday at 16:00 UTC.
 
 ## Past meetings
 
+### Tech call 2026-03-20 (15:00 UTC)
+
+- Discussed open PRs:
+  - [ValkeyCluster sequential roll](https://github.com/valkey-io/valkey-operator/pull/116)
+    - Approved and merged as of writing
+    - Follow up PR to check for cluster health before rolling pods
+  - [pre-commit hooks](https://github.com/valkey-io/valkey-operator/pull/115/changes)
+    - Pending action on comments
+  - [ACL type filter](https://github.com/valkey-io/valkey-operator/pull/117)
+    - Pending review, no concern otherwise
+    - Matthew to help review as author of the ACL feature
+  - [Build info metrics](https://github.com/valkey-io/valkey-operator/pull/106)
+    - e2e tests to be in a follow up PR
+  - [Container image publishing](https://github.com/valkey-io/valkey-operator/pull/102)
+    - Still blocked on Github creds
+ - Config management
+  - Unblocked after sequential rolls issue is out
+  - Matthew will work 2 PRs for this:
+    - Add extra configs (requiring pods to be rolled to pick it up)
+    - Apply configs live
+  - We discussed about how to manage repeating configs such as `include` and `loadmodule`
+  - Ultimately improvements to valkey core config needs to be made, its an old model from 2009
+  - Decided to get _something_ out there, and potentially cause breaking changes while we're in alpha
+  - Issue raised to discuss the design: https://github.com/valkey-io/valkey-operator/issues/118
+
 ### Tech call 2026-03-13 (15:00 UTC)
 
 - Discussed open PRs:
