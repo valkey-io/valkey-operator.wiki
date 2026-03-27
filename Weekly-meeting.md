@@ -3,6 +3,16 @@ We typically have a weekly meeting every Friday at 16:00 UTC.
 
 ## Past meetings
 
+### Tech call 2026-03-25 (15:00 UTC)
+
+- Matthew is working on extra config PR: https://github.com/valkey-io/valkey-operator/pull/44/
+  - We agreed to put modules into another PR while we work out the process for getting modules loaded in, however we are good and happy with the CRD design
+- Extra CI checks need to be exposed to the user - we have a precommit PR in progress but perhaps it would be good to get these included in a `make` cmd
+- Tests: Ginkgo vs std test
+  - Opt for consistency, perhaps some inconsistency might've snuck it's way in
+- Volume design CRD: https://github.com/valkey-io/valkey-operator/issues/121
+- Kyle would like to discuss docs strategy with valkey-docs
+
 ### Tech call 2026-03-20 (15:00 UTC)
 
 - Discussed open PRs:
