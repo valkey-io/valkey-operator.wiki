@@ -3,7 +3,7 @@ We typically have a weekly meeting every Friday at 16:00 UTC.
 
 ## Past meetings
 
-### Tech call 2026-03-25 (15:00 UTC)
+### Tech call 2026-03-27 (15:00 UTC)
 
 - Matthew is working on extra config PR: https://github.com/valkey-io/valkey-operator/pull/44/
   - We agreed to put modules into another PR while we work out the process for getting modules loaded in, however we are good and happy with the CRD design
