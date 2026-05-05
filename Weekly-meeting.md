@@ -3,6 +3,68 @@ We typically have a weekly meeting every Friday at 16:00 UTC.
 
 ## Past meetings
 
+### Tech call 2026-05-01 (15:00 UTC)
+
+- Merge queues
+    - Worth adding an e2e test on main
+    - Audit how often it fails, then revisit alternatives
+- Documentation
+    - Adding docs:
+        - Introduction
+            - What the operator is doing for you
+        - Features
+            - TLS
+            - Persistence
+            - Users
+            - Config
+        - Overwriting containers
+        - Design
+            - Diagram of architecture
+            - ValkeyNode
+- Operator helm chart
+    - Pending review
+- Live configs
+    - Discussed an implementation idea with per node config maps
+    - Start small (support only one config to be applied live) in order to get the framework and logic right, then iterate on that
+- Affinities
+    - Discussed stories
+
+### Tech call 2026-04-24 (15:00 UTC)
+
+1. Github merge queues
+    Let's continue push main to PR in cases where there is risk of clash/failures,
+    and keep observing the result of merged PRs. We can follow-up if get into problems again.
+2. 0.1 release
+   - Do an audit of current docs and dev-docs
+   - Add issues on missing docs ([@Bjorn Svensson (Ericsson)](https://valkey-oss-developer.slack.com/team/U031KP0FLUD))
+3. Github issue labels
+   - Go through what label we have and should use (@Kyle)
+4. Live configs
+   There are configs that can be changed in runtime, some needs a restart, and some are hidden.
+   - Produce the list of configs that need a restart.
+   - Possibly create a PR for next step (@Matthew)
+5. Shard-aware placement
+   - [Comment/add requirements](https://github.com/valkey-io/valkey-operator/issues/146) (@all)
+6. Persistent volumes
+   - Should we do additional validation of config when PVC are used?
+   - [Comment](https://github.com/valkey-io/valkey-operator/pull/149)/add [requirements](https://github.com/valkey-io/valkey-operator/issues/121) (@all)1. Github merge queues
+    Let's continue push main to PR in cases where there is risk of clash/failures,
+    and keep observing the result of merged PRs. We can follow-up if get into problems again.
+2. 0.1 release
+   - Do an audit of current docs and dev-docs
+   - Add issues on missing docs ([@Bjorn Svensson (Ericsson)](https://valkey-oss-developer.slack.com/team/U031KP0FLUD))
+3. Github issue labels
+   - Go through what label we have and should use (@Kyle)
+4. Live configs
+   There are configs that can be changed in runtime, some needs a restart, and some are hidden.
+   - Produce the list of configs that need a restart.
+   - Possibly create a PR for next step (@Matthew)
+5. Shard-aware placement
+   - [Comment/add requirements](https://github.com/valkey-io/valkey-operator/issues/146) (@all)
+6. Persistent volumes
+   - Should we do additional validation of config when PVC are used?
+   - [Comment](https://github.com/valkey-io/valkey-operator/pull/149)/add [requirements](https://github.com/valkey-io/valkey-operator/issues/121) (@all)
+
 ### Tech call 2026-03-27 (15:00 UTC)
 
 - Matthew is working on extra config PR: https://github.com/valkey-io/valkey-operator/pull/44/
