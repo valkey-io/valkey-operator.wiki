@@ -3,6 +3,17 @@ We typically have a weekly meeting every Friday at 16:00 UTC.
 
 ## Past meetings
 
+### Tech call 2026-05-08 (15:00 UTC)
+
+- Release 0.1
+    - We will get the documentation PRs merged first, then we could tag a `v0.1.0`
+- Persistent storage
+    - Since [#149](https://github.com/valkey-io/valkey-operator/pull/149) is merged we can close [#85](https://github.com/valkey-io/valkey-operator/pull/85)
+    - Deepak will check if there is anything missing from #85. Will create an issue with leftovers if that is the case.
+- Supporting valkey-ldap
+    - We talked about if valkey-operator support LDAP.
+    - Since [valkey-ldap](https://github.com/valkey-io/valkey-ldap) is a module its most likely dependant on the outcome of [#122](https://github.com/valkey-io/valkey-operator/issues/122).
+
 ### Tech call 2026-05-01 (15:00 UTC)
 
 - Merge queues
@@ -31,39 +42,22 @@ We typically have a weekly meeting every Friday at 16:00 UTC.
 
 ### Tech call 2026-04-24 (15:00 UTC)
 
-1. Github merge queues
-    Let's continue push main to PR in cases where there is risk of clash/failures,
-    and keep observing the result of merged PRs. We can follow-up if get into problems again.
-2. 0.1 release
-   - Do an audit of current docs and dev-docs
-   - Add issues on missing docs ([@Bjorn Svensson (Ericsson)](https://valkey-oss-developer.slack.com/team/U031KP0FLUD))
-3. Github issue labels
-   - Go through what label we have and should use (@Kyle)
-4. Live configs
-   There are configs that can be changed in runtime, some needs a restart, and some are hidden.
-   - Produce the list of configs that need a restart.
-   - Possibly create a PR for next step (@Matthew)
-5. Shard-aware placement
-   - [Comment/add requirements](https://github.com/valkey-io/valkey-operator/issues/146) (@all)
-6. Persistent volumes
-   - Should we do additional validation of config when PVC are used?
-   - [Comment](https://github.com/valkey-io/valkey-operator/pull/149)/add [requirements](https://github.com/valkey-io/valkey-operator/issues/121) (@all)1. Github merge queues
-    Let's continue push main to PR in cases where there is risk of clash/failures,
-    and keep observing the result of merged PRs. We can follow-up if get into problems again.
-2. 0.1 release
-   - Do an audit of current docs and dev-docs
-   - Add issues on missing docs ([@Bjorn Svensson (Ericsson)](https://valkey-oss-developer.slack.com/team/U031KP0FLUD))
-3. Github issue labels
-   - Go through what label we have and should use (@Kyle)
-4. Live configs
-   There are configs that can be changed in runtime, some needs a restart, and some are hidden.
-   - Produce the list of configs that need a restart.
-   - Possibly create a PR for next step (@Matthew)
-5. Shard-aware placement
-   - [Comment/add requirements](https://github.com/valkey-io/valkey-operator/issues/146) (@all)
-6. Persistent volumes
-   - Should we do additional validation of config when PVC are used?
-   - [Comment](https://github.com/valkey-io/valkey-operator/pull/149)/add [requirements](https://github.com/valkey-io/valkey-operator/issues/121) (@all)
+- Github merge queues
+    - Let's continue push main to PR in cases where there is risk of clash/failures, and keep observing the result of merged PRs. We can follow-up if get into problems again.
+- 0.1 release
+    - Do an audit of current docs and dev-docs
+    - Add issues on missing docs ([@Bjorn Svensson (Ericsson)](https://valkey-oss-developer.slack.com/team/U031KP0FLUD))
+- Github issue labels
+    - Go through what label we have and should use (@Kyle)
+- Live configs
+    - There are configs that can be changed in runtime, some needs a restart, and some are hidden.
+    - Produce the list of configs that need a restart.
+    - Possibly create a PR for next step (@Matthew)
+- Shard-aware placement
+    - [Comment/add requirements](https://github.com/valkey-io/valkey-operator/issues/146) (@all)
+- Persistent volumes
+    - Should we do additional validation of config when PVC are used?
+    - [Comment](https://github.com/valkey-io/valkey-operator/pull/149)/add [requirements](https://github.com/valkey-io/valkey-operator/issues/121) (@all)
 
 ### Tech call 2026-03-27 (15:00 UTC)
 
