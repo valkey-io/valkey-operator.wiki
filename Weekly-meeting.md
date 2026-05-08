@@ -12,7 +12,7 @@ We typically have a weekly meeting every Friday at 16:00 UTC.
     - Deepak will check if there is anything missing from #85. Will create an issue with leftovers if that is the case.
 - Supporting valkey-ldap
     - We talked about if valkey-operator support LDAP.
-    - Since [valkey-ldap](https://github.com/valkey-io/valkey-ldap) is a module its most likely dependant on the outcome of [#122](https://github.com/valkey-io/valkey-operator/issues/122).
+    - Since [valkey-ldap](https://github.com/valkey-io/valkey-ldap) is a module its most likely dependent on the outcome of [#122](https://github.com/valkey-io/valkey-operator/issues/122).
 
 ### Tech call 2026-05-01 (15:00 UTC)
 
