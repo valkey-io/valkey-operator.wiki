@@ -3,6 +3,16 @@ We typically have a weekly meeting every Friday at 16:00 UTC.
 
 ## Past meetings
 
+### Tech call 2026-05-15 (15:00 UTC)
+
+- Roadmap in progress
+  - What should be included for 1.0
+  - Voting mechanism for most requested features
+  - Sentinel support not guaranteed for 1.X, although @jdheyburn would love to spend a couple of days thinking about the design
+  - Modules will not be in 1.X
+- 0.X releases going forward
+  - Suggest aiming for a 0.X release every 2-3 weeks
+
 ### Tech call 2026-05-08 (15:00 UTC)
 
 - Release 0.1
