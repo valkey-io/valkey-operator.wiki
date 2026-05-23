@@ -3,6 +3,14 @@ We typically have a weekly meeting every Friday at 16:00 UTC.
 
 ## Past meetings
 
+### Tech call 2026-05-22 (15:00 UTC)
+
+- Discussed how to keep Helm chart and CRDs in sync.
+  - Investigate how other projects handles it.
+  - Possibly auto-pull CRDs from valkey-operator's main branch or trigger a creation of a PR when crds are changed.
+    - A `helm install` _should_ install the latest **stable** chart version published in the Helm repository index.
+    - We should be able to use semver prerelease suffixes in charts.
+
 ### Tech call 2026-05-15 (15:00 UTC)
 
 - Roadmap in progress
