@@ -5,42 +5,36 @@ We typically have a weekly meeting every Friday at 16:00 UTC.
 
 ### Tech call 2026-05-29 (15:00 UTC)
 
-Each feature has an issue
-- Subissues to break it down
-- Assign the issues to the projects over time
-
-
-Roadmap
-
-Cluster stability
-
-Live config changes
-
-Sentinel replication support
-Non-Sentinel replication support
-Standalone support
-
-Topology placement (cross-AZ, cross-node, etc)
-
-TLS
-
-Metrics + observability
-
-
-After 1.0
-
-- External access
-- Modules
-  - Some modules don't have high complexity, we might be able to support it today
-  - Maybe a case of documenting a "workaround" for today, then provide first class support in CRDs
-    - Modules are flexible, understand the ways they can be configured and provide support later on
-
-Backup and restoration
-Active-passive cross-region rpelication and failover
-Migration to the operator
-Managed configs (required dataset capacity, calculates replication backlog, calculated container memory resources)
-
-
+- Helm chart sync
+  - Understand how kube-prometheus-stack does it
+- Try to get 0.2 released mid-week on the changes we have on main:
+  - Pod disruption budgets
+  - Lower operator memory use
+  - Increased Cluster stability
+  - Hope to get in:
+    - Topology spreads
+    - Live config updates
+- Voting and user outreach on features and design, their rank will determine priority for 0.X releases
+- Make use of subissues and project tracking for features
+- Roadmap to 1.0
+  - Priorities
+    - Cluster stability
+    - Live config changes
+    - Additional support
+      - Standalone
+      - Replication (Sentinel or Operator managed)
+    - Enhanced topology spreads
+    - Enhanced TLS
+    - Metrics + observability
+    - Research and document basic module use today
+      - Some modules don't have high complexity, we might be able to support it today
+  - Deferred after 1.0
+    - External access
+    - First class module support (via CRD), requires research and understanding how community uses them today
+    - Backup and restoration
+    - Active-passive cross-region rpelication and failover
+    - Migration to the operator
+    - Managed configs (required dataset capacity, calculates replication backlog, calculated container memory resources)
 
 ### Tech call 2026-05-22 (15:00 UTC)
 
