@@ -3,6 +3,24 @@ We typically have a weekly meeting every Friday at 16:00 UTC.
 
 ## Past meetings
 
+### Tech call 2026-06-05 (15:00 UTC)
+
+- Additional support; standalone, replication, sentinel
+  - Use `Valkey` CR, does that commit users to the non-Cluster implementation?
+  - Will users default to Valkey over ValkeyCluster, given that the preference today is to start with ValkeyCluster
+    - Ensure documentation is in place to guide folks to the implementation to use (`Valkey` vs `ValkeyCluster`)
+- `spec.replicas`, Valkey vs K8s context - consider replacing with a distinct field to remove ambiguity (e.g. `spec.replicationFactor`) 
+- How to migrate from Valkey -> ValkeyCluster, managed and non-managed by operator
+  - Future plan after 1.0
+  - Other migration tools exist already, e.g.: https://github.com/tair-opensource/RedisShake
+  - Consider how much we can do with existing tooling today - documentation for this
+- PRs
+  - Chaos PR
+  - Live Configs
+- AI reviewing tools
+  - Sticking with greptile for now
+- Valkey VPA, consider what we can do to make Valkey "container aware"
+
 ### Tech call 2026-05-29 (15:00 UTC)
 
 - Helm chart sync
