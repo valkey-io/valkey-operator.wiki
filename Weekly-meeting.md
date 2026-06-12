@@ -5,7 +5,7 @@ We typically have a weekly meeting every Friday at 15:00 UTC.
 
 ### Tech call 2026-06-12 (15:00 UTC)
 
-- 0.2 released this week!
+- 0.2 released this week -- thank you to all contributors and testers!
 - 0.X Release cadence, aim for every 2 weeks
   - Release train - if its available to released, it does so - otherwise it gets released in the next cycle
 - 1.0 roadmap, broken down into 0.X cycles - Joe
