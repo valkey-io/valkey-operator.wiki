@@ -1,7 +1,31 @@
 # Weekly meeting schedule
-We typically have a weekly meeting every Friday at 16:00 UTC.
+We typically have a weekly meeting every Friday at 15:00 UTC.
 
 ## Past meetings
+
+### Tech call 2026-06-12 (15:00 UTC)
+
+- 0.2 released this week!
+- 0.X Release cadence, aim for every 2 weeks
+  - Release train - if its available to released, it does so - otherwise it gets released in the next cycle
+- 1.0 roadmap, broken down into 0.X cycles - Joe
+- Issues to raise (create labels categorising them)
+  - 9.1 introduced db=X ACLs, CRD to support this
+    - https://valkey.io/blog/valkey-9-1-delivers-improvements-in-security-performance-and-more/
+  - Version gating features
+    - We're supporting 9.0+, there may be features released that 
+    - Having a mechanism to gate features based on the version being deployed would be useful
+- 0.3 themes
+  - Reduce tech debt from features in 0.2
+  - Design on topology options: https://github.com/valkey-io/valkey-operator/issues/146
+- Dev use cases
+  - Appears to be working well for use cases
+- 1.0 timelines
+  - Sept/Oct
+  - Don't let perfect be the enemy of good
+  - We can aim for a state where it's production-ready for caching workloads
+- Consider API versioning now to get experience ahead of 1.0
+
 
 ### Tech call 2026-06-05 (15:00 UTC)
 
