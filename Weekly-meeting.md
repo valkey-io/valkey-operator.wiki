@@ -3,6 +3,11 @@ We typically have a weekly meeting every Friday at 15:00 UTC.
 
 ## Past meetings
 
+### Tech call 2026-06-19 (15:00 UTC)
+
+- No discussion we will continue next week 
+
+
 ### Tech call 2026-06-12 (15:00 UTC)
 
 - 0.2 released this week -- thank you to all contributors and testers!
