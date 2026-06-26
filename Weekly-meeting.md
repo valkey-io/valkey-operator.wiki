@@ -3,6 +3,137 @@ We typically have a weekly meeting every Friday at 15:00 UTC.
 
 ## Past meetings
 
+### Tech call 2026-06-26 (15:00 UTC)
+
+#### Agenda
+
+1. Review operator progress over the last two weeks.
+2. Discuss the future scope of the Valkey Operator.
+3. Review operator and operator Helm chart releases.
+4. Discuss the future scope of the Valkey Operator Helm chart.
+5. Review Valkey Helm chart releases.
+6. Discuss the future scope of the Valkey Helm chart.
+7. Decide whether to have a single Helm chart for both the operator and Valkey instances.
+8. Discuss deploying Valkey (Standalone, Sentinel, Cluster Mode) through the operator Helm chart, similar to kube-prometheus-stack.
+
+---
+
+#### Discussion Summary
+
+#### 1. Valkey Operator & Operator Helm Chart
+
+##### Release Process
+
+- Agreed to maintain a **2-week release cycle**.
+- Every two weeks will be treated as a hard release cut. Any completed and merged work will be included in the release, while remaining work moves to the next release.
+
+##### Progress
+
+- Released seven minor operator Helm chart versions, from **0.2.0** to **0.2.7**.
+- Most planned improvements for the operator Helm chart have now been merged and released.
+- Opened a general Contributing Guide PR for the operator Helm chart.
+
+##### Design Documentation
+
+- https://github.com/valkey-io/valkey-operator/discussions/284
+
+---
+
+#### 2. Valkey Helm Chart
+
+##### Recent Work
+
+- Updated the chart to support **Valkey 9.1.0**.
+- Opened a general Contributing Guide PR.
+- Discussed improving the release process so feature releases may not require a chart version bump, making reverts easier.
+- Silvio will investigate possible approaches.
+
+---
+
+#### 3. Future Scope of the Valkey Helm Chart
+
+- Continue supporting Standalone deployments.
+- Evaluate adding Sentinel support in the future.
+
+---
+
+#### 4. Helm Chart Strategy Going Forward
+
+Three Helm charts will be maintained.
+
+##### Valkey Helm Chart
+
+- Already exists.
+- Deploys Valkey using standard Kubernetes resources.
+- Will continue to support Standalone deployments.
+- Will **not** support Cluster Mode. Users requiring Cluster deployments will be directed to use the operator.
+- Sentinel support may be added in the future.
+
+##### Valkey Operator Helm Chart
+
+- Already exists.
+- Deploys the operator controller and CRDs only.
+
+##### Operator-Managed Resources Helm Chart
+
+- Does not exist yet.
+- A suitable name is still to be decided.
+- Deploys Custom Resources (CRs) managed by the operator.
+- Initially this will support:
+  - `ValkeyCluster`
+- In the future this may support:
+  - `Valkey` (Standalone/Replication)
+  - `ValkeySentinel`
+  - `ValkeyCell`
+- Users can choose which operator-managed resources they want to deploy.
+
+##### Decision
+
+- The operator Helm chart will **not** deploy Valkey instances directly (similar to kube-prometheus-stack).
+- Operator-managed resources will instead be deployed through a separate Helm chart dedicated to operator CRs.
+- The name of this new Helm chart is still to be decided.
+
+---
+
+#### 5. Deployment Strategy
+
+**Question**
+
+Should the operator Helm chart also deploy Standalone, Sentinel, and Cluster Mode (similar to kube-prometheus-stack)?
+
+**Decision**
+
+- No.
+
+The agreed approach is:
+
+- One Helm chart for deploying the operator and its CRDs.
+- One Helm chart for deploying operator-managed Custom Resources (CRs).
+- One Helm chart for standalone Valkey deployments using standard Kubernetes resources.
+
+This keeps responsibilities clearly separated and allows users to deploy only the components they need.
+
+---
+
+#### 6. Long-term Project Direction
+
+- Cluster deployments will be provided through the operator and its Custom Resources.
+- The existing `valkey` Helm chart will continue to support standalone deployments and will **not** support Cluster Mode.
+- Sentinel support may be added to the standalone Helm chart in the future.
+- The new operator-managed resources Helm chart will initially support `ValkeyCluster` and will be extended to support additional CRs, such as `Valkey`, `ValkeySentinel`, and `ValkeyCell`, as they become available.
+- The name of the operator-managed resources Helm chart is still to be decided.
+
+---
+
+#### Action Items
+
+- Continue the 2-week operator release cadence.
+- Complete and merge the Contributing Guide PRs.
+- Silvio to investigate releasing Helm chart features without unnecessary version bumps.
+- Create a new Helm chart for deploying operator-managed Custom Resources.
+- Decide on the name of the new operator-managed resources Helm chart.
+- Evaluate Sentinel support for the standalone Helm chart.
+
 ### Tech call 2026-06-19 (15:00 UTC)
 
 - No discussion we will continue next week 
