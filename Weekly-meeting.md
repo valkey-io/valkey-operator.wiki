@@ -5,6 +5,20 @@ We typically have a weekly meeting every Friday at 15:00 UTC.
 
 ### Tech call 2026-07-03 (15:00 UTC)
 
+- operator v0.3.0 was released on 2nd of july
+- helm chart for the operator is at v0.3.1
+- we are following the release bus of 2 weeks for the operator 
+- next release v0.4.0 is on 16th/17th of july
+- Bloodraven21, sagar2366, daanvinken, will create the design doc for the basic valkey-resources helm chart and raise the starting pr and some issues
+- valkey-resource will deploy 1 cluster per release 
+- valkey-helm will follow 2 week release bus
+- valkey-resource will release a minor/patch version with every pr merged 
+- valkey conf 2 talks from the k8s team one for the operator one for the state of helm chart - submit the talk on both the tracks 30min sessions and lightning talk
+- valkey helm is working with standalone and replication
+- sentinel out of scope for v1 ( to be released before 5th oct 2026 )
+- we are close to v1 for valkey helm, if we have breaking changes now is the time to add these as we should have a stable v1 release, any other breaking changes will go to v2
+- bloodraven21 and daanvinken will come up with an agents.md and guidelines for agents on hygine
+- to explore helm auto generate docs sagar2366 will take care of it 
 
 
 ### Tech call 2026-06-26 (15:00 UTC)
