@@ -5,20 +5,20 @@ We typically have a weekly meeting every Friday at 15:00 UTC.
 
 ### Tech call 2026-07-03 (15:00 UTC)
 
-- operator v0.3.0 was released on 2nd of july
-- helm chart for the operator is at v0.3.1
-- we are following the release bus of 2 weeks for the operator 
-- next release v0.4.0 is on 16th/17th of july
-- Bloodraven21, sagar2366, daanvinken, will create the design doc for the basic valkey-resources helm chart and raise the starting pr and some issues
-- valkey-resource will deploy 1 cluster per release 
-- valkey-helm will follow 2 week release bus
-- valkey-resource will release a minor/patch version with every pr merged 
-- valkey conf 2 talks from the k8s team one for the operator one for the state of helm chart - submit the talk on both the tracks 30min sessions and lightning talk
-- valkey helm is working with standalone and replication
-- sentinel out of scope for v1 ( to be released before 5th oct 2026 )
-- we are close to v1 for valkey helm, if we have breaking changes now is the time to add these as we should have a stable v1 release, any other breaking changes will go to v2
-- bloodraven21 and daanvinken will come up with an agents.md and guidelines for agents on hygine
-- to explore helm auto generate docs sagar2366 will take care of it 
+- Operator v0.3.0 was released on 2nd July.
+- The Helm chart for the operator is at v0.3.1.
+- We are following a 2-week release cycle for the operator.
+- The next release, v0.4.0, is planned for 16th/17th July.
+- Bloodraven21, sagar2366, and daanvinken will create the design document for the basic valkey-resources Helm chart, raise the initial PR, and create the required issues.
+- valkey-resources will deploy one cluster per release.
+- valkey-helm will follow a 2-week release cycle.
+- valkey-resources will release a minor or patch version with every merged PR.
+- For ValkeyConf, the Kubernetes team will submit two talks: one on the operator and one on the state of the Helm chart. Submit both as 30-minute sessions and as lightning talks.
+- valkey-helm is working with standalone and replication.
+- valkey-helm supporting Sentinel is out of scope for v1 (planned to be released before 5th October 2026).
+- We are close to v1 for valkey-helm. If we have any breaking changes, now is the time to introduce them so that v1 can be a stable release. Any further breaking changes will be part of v2.
+- Bloodraven21 and daanvinken will create an `agents.md` file and guidelines covering agent hygiene.
+- Sagar2366 will explore automatic documentation generation for Helm.
 
 
 ### Tech call 2026-06-26 (15:00 UTC)
