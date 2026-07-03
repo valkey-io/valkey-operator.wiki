@@ -3,6 +3,10 @@ We typically have a weekly meeting every Friday at 15:00 UTC.
 
 ## Past meetings
 
+### Tech call 2026-07-03 (15:00 UTC)
+
+
+
 ### Tech call 2026-06-26 (15:00 UTC)
 
 #### Agenda
