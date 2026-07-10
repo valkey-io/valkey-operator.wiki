@@ -3,6 +3,13 @@ We typically have a weekly meeting every Friday at 15:00 UTC.
 
 ## Past meetings
 
+### Tech call 2026-07-10 (15:00 UTC)
+
+- ask roberto to create the kanban for operator and valkey-helm repo
+- will start work on the valkey-resources chart next week
+- https://github.com/valkey-io/valkey-operator/issues/299 Implementation of Scheduling API
+
+
 ### Tech call 2026-07-03 (15:00 UTC)
 
 - Operator v0.3.0 was released on 2nd July.
