@@ -3,6 +3,23 @@ We typically have a weekly meeting every Friday at 15:00 UTC.
 
 ## Past meetings
 
+### Tech call 2026-07-17 (15:00 UTC)
+
+- Maintainer structure clarified across the three Helm charts: Silvio and mk-raven on valkey-helm, jdheyburn and daanvinken on the operator Helm chart, daanvinken and sagar2366 on valkey-resources, and Bloodraven21 across all three. Sagar2366 announced as new maintainer.
+- Maintainers currently live only in each `chart.yaml`; need to add Dan and Sagar to the READMEs and consider surfacing the list in a markdown/maintainers doc.
+- Release cadence: valkey-helm and operator on a 1-2 week cycle, valkey-resources weekly. Per Silvio's guideline, do not bump the chart version on every merged PR so commits can be reverted without a release.
+- Confirmed scope: cluster mode is deployed via valkey-resources; standalone/replication/Sentinel via the normal valkey-helm chart. The normal chart remains for users who do not want the operator.
+- valkey-resources v0.1 PR: comments addressed, ready to release. Clarified pod monitor vs service monitor. Pod monitors are required for Valkey metrics in the first release; service monitor selects scrape endpoints.
+- Proposed an integration/E2E test suite across all three charts. Will start with valkey-resources since it is small and tests can grow with it. Need to design for CRD upgrade automation so it does not bind us later.
+- Operator update (Joe): v0.4.0 targeted in the next couple of days.
+  - Native topology spreads merged; zone support deferred to 0.5.
+  - Pod disruption budgets refactored from string to struct, unlocking per-shard PDBs and a path toward parallel shard rolls.
+  - Live config changes already in, some refactoring possible.
+  - Standalone/replication/Sentinel design proposed by a contributor looks good; stalled while they are on vacation.
+- Action: Roberto to create the Kanban/GitHub project boards for the operator and Helm repos after the meeting; Kyle to debug why the project board cannot be created (likely a permissions issue).
+- Deepak (Flipkart, currently on Aerospike, moving to Valkey) to explore a ValkeyConf CFP; avoid duplicating the "Caching Fire" talk at a CNCF Ahmedabad event.
+- "Caching Fire: running Valkey on Kubernetes" being presented at the Noida CNCF meetup and reused for KCD. Note GA targeted before 5th October 2026.
+
 ### Tech call 2026-07-10 (15:00 UTC)
 
 - ask roberto to create the kanban for operator and valkey-helm repo
