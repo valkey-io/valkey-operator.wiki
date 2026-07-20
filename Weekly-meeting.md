@@ -17,7 +17,8 @@ We typically have a weekly meeting every Friday at 15:00 UTC.
   - Live config changes already in, some refactoring possible.
   - Standalone/replication/Sentinel design proposed by a contributor looks good; stalled while they are on vacation.
 - Action: Roberto to create the Kanban/GitHub project boards for the operator and Helm repos after the meeting; Kyle to debug why the project board cannot be created (likely a permissions issue).
-- Deepak (Flipkart, currently on Aerospike, moving to Valkey) to explore a ValkeyConf CFP; avoid duplicating the "Caching Fire" talk at a CNCF Ahmedabad event.
+- Deepak to pick up ValkeySentinel support for operator
+- Deepak (Flipkart) to explore a ValkeyConf CFP; avoid duplicating the "Caching Fire" talk at a CNCF Ahmedabad event.
 - "Caching Fire: running Valkey on Kubernetes" being presented at the Noida CNCF meetup and reused for KCD. Note GA targeted before 5th October 2026.
 
 ### Tech call 2026-07-10 (15:00 UTC)
