@@ -3,6 +3,57 @@ We typically have a weekly meeting every Friday at 15:00 UTC.
 
 ## Past meetings
 
+### Tech call 2026-07-24 (15:00 UTC)
+
+- Valkey 9.1.1 released as an emergency; valkey-helm updated accordingly.
+
+- Image/version propagation for valkey-resources
+  * Default Valkey image version should be tied to the valkey-resources Helm chart, not the operator (operator currently defaults to 9.0.0 because it is baked into the Go binary).
+  * PR raised to bump default to 9.1.1; Bjorn had thoughts on version gating.
+  * Agreed: version should be configurable from the Helm chart. Operator can default to a newer version (e.g. 10 when it lands) while still supporting the 9.0.0 baseline for down/upgrades.
+  * Keep regression tests for the 9.0.0 baseline; don't run the compatibility matrix on every PR, run it on merge to main to save test resources.
+
+- Valkey Bundle / module support
+  * Bundle is a drop-in replacement at container level; uptake still a fraction of core.
+  * Next release is 9.2 (not 10). Lockstep bundle versioning hasn't worked over ~18 months; a compatibility matrix and possibly a versioning scheme decoupled from core is being proposed.
+  * Bundle is intended to run with all modules enabled (cross-dependencies, e.g. Search relies on JSON); modules can be `module unload`ed to reduce surface area.
+  * Open question: where does module init config live? Consensus leaning towards valkey-resources / the CRD (it's Valkey config), with the operator reconciling it - not the operator Helm chart.
+  * Sergey shared Postgres-operator approaches to extensions (.so modules): pull-into-container-on-start scripts, or the newer Postgres 18 ephemeral storage/volumes approach recently adopted by CloudNativePG.
+  * Kyle: push the operator's voice into the upstream Valkey 9.2 modules discussion; favours both bundle and individual modules on Docker Hub.
+  * Action: Ishan to open a GitHub discussion on the valkey-helm repo; sync with Sergey (tentatively Monday).
+
+- Maintainer access, releases and GitHub org
+  * Maintainers can be added as guest contributors; a self-service option is expected soon (coordinating with Madeline). Current org perms are restrictive - only owners can add people; main thing blocked is Projects access. Ishan still lacks access despite being manually added.
+  * Daan has no merge/release access and has to ping others to merge already-approved PRs. Kyle: release guidelines are loose, will grant rights once there's agreement on who is a maintainer - send names via Slack.
+  * Helm chart maintainers (6): Silvio, Bloodraven21 (Ishan), daanvinken, Sergey, Joe. Operator maintainers known: Daan, Sergey, Bjorn.
+  * Ishan cannot create labels (wants a `valkey-resources` label); GitHub ops need streamlining.
+
+- Releases in flight
+  * Operator: possible v0.5.0 next week when Joe is back.
+  * valkey-helm: v0.11.0 PR merged; Silvio to release (status unconfirmed).
+  * valkey-resources: still v0.1.0 (Daan lacks merge/release access to cut 0.1.1).
+  * Ishan tested Operator v0.4 with valkey-resources v0.1; presenting it next day at a cloud-native meetup. Good numbers on a small cluster.
+
+- valkey-resources chart direction
+  * Operator Helm chart is in a good state (just follows the operator). Resources chart is a parallel, nice-to-have effort; ship minimal and see how the community responds rather than over-abstracting.
+  * Principle: stay close to native Kubernetes; lead with examples over heavy opinionated abstractions.
+  * Topology spread: Daan has a branch ready to push, starting with examples. Need `zone` support (in addition to `node`) so replicas can live in a different zone/DC from the primary - tracked in issue #314. Anything the operator supports can be set in the resources values file for the operator to pick up.
+  * Network policies: Ishan to work on these - resources in the Valkey namespace should reach the operator namespace; ingress/external-cluster later, targeting mid-August.
+  * `spec.networking` on ValkeyCluster: CRD change that must land before 0.1 (overlaps with and blocks other issues); design is extensible (TLS, discovery, external). Call-out for reviewers with authority to green-light; Joe and Sandeep already involved.
+  * ACLs / secrets / users: raised for later discussion.
+
+- Roadmap & Kanban
+  * Sergey (outside view): community wants to know (1) when is GA and what it takes, and (2) whether their issue is on the roadmap and where. No public roadmap exists today - only GitHub Projects tracking micro-issues via a release train.
+  * Agreed to aim for a joint (Helm charts + operator) roadmap laid out per version (1.0, 1.1, 1.2...), at least trying it for 1.1.
+  * Immediate step: a simple Kanban board (Backlog / To-do / In progress / Review / Done) for both operator and Helm repos - blocked ~3 weeks on board setup and access.
+  * Ishan to use meeting transcript/links to identify done vs outstanding, create fresh issues, clear stale ones (e.g. cluster mode in valkey-helm, which was decided against in favour of valkey-resources), and raise the roadmap in the locked Valkey maintainer channel (with Madeline's consent).
+- GA target
+  * GA for valkey-helm, valkey-operator Helm chart, and valkey-resources targeted for 4th October 2026 (ValkeyConf is 5th October). Whatever makes it in, makes it in; V1 must be production-ready, breaking changes before that date. Validate production readiness by asking users if they run it in production. V1 declaration to be decided in the call one week prior. Don't change scope while timelines are fixed.
+- ValkeyConf / Contributor Summit (commercial)
+  * ~1 week left to submit ValkeyConf sessions; Ishan still needs to submit. Contributor Summit runs the day after in Prague - anyone in the meeting is eligible; Kyle encourages attending both.
+  * Joe plans to present an operator roadmap at ValkeyConf and may have a draft - worth pinging him. Roadmap should target having things ready before ValkeyConf, not just announced at it.
+- Possible next-week sync with the core maintainer group on the roadmap (participants to come prepared).
+
 ### Tech call 2026-07-17 (15:00 UTC)
 
 - Maintainer structure clarified across the three Helm charts: Silvio and mk-raven on valkey-helm, jdheyburn and daanvinken on the operator Helm chart, daanvinken and sagar2366 on valkey-resources, and Bloodraven21 across all three. Sagar2366 announced as new maintainer.
