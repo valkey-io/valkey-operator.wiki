@@ -3,6 +3,56 @@ We typically have a weekly meeting every Friday at 15:00 UTC.
 
 ## Past meetings
 
+## Tech call 2026-07-31 (15:00 UTC)
+ 
+- Light agenda, most topics covered in depth last week; Silvio, Dan, Bjorn, and others were out
+- valkey-helm zone spreading merged to main using standard `topology.kubernetes.io/zone` label, consistent across AWS/Azure/GCP
+  * Remaining: zone pinning PR, plus automated failback so node index 0 is always primary
+  * User-defined topology keys considered, deferred to keep MVP scope tight
+- Roberto enabled CodeRabbit on both operator and helm repos, can be invoked directly on PRs, gives useful sequence diagrams especially for the operator
+- Discussed handling of AI-generated PRs
+  * No blanket ban, PRs judged on fundamentals: small, atomic, reviewable, aligned with agreed design
+  * Substantial features must be discussed with maintainers before a PR is raised, design work is the real value, not the code
+  * Once GA, orgs will depend on the charts, so regressions have wide downstream impact, design-first discipline matters more not less
+  * Kyle: review asymmetry is a real bottleneck, a PR can take minutes to generate but hours to review
+  * Roberto proposed a contributors + maintainers ladder similar to valkey core, mapped by area of expertise (e.g. Joe owns Sentinel), Kyle to draft a model
+  * Referenced Ghostty's (Mitchell Hashimoto) policy of rejecting untested fully-AI-generated PRs/issues, and AGENTS.md idea, balanced against not wanting the project to feel exclusive
+  * Stale PRs remain an issue, several get no response when asked to rebase/clarify
+  * Action: update CONTRIBUTING guidelines to codify design-first discussion, atomic PRs, AI usage expectations, consider AGENTS.md
+- Helm chart backlog ~21 PRs, 2 already approved (by Dan) awaiting Joe's review
+- Operator v0.5 targeted for next week, blocked on two bug fixes
+  * Pods being wiped all at once (PR raised, Dan working on it)
+  * Recovery when all pods in a cluster have restarted
+  * Release will shift if needed to include both, cadence stays loosely 2-3 weeks
+- From next week, focus shifts to raising well-scoped issues mapping the Operator spec into valkey-resources chart values
+- Standalone/Sentinel design in valkey-helm needs a working session with Silvio once back from travel
+- Still targeting Operator 1.0 for ValkeyConf (Prague), not rushing it, everyone is part-time on this
+  * Kyle: if GA lands, want more than a single ValkeyConf session, and visibility at Open Source Summit EU, timing is a race condition
+  * Biggest unblocker: real-world testing in non-prod/staging/pre-prod to surface edge cases
+  * A large enterprise (unnamed) wants to participate in testing both Helm and the Operator at a defined capacity, group to define a validation scope for them
+- Martin Konrad (platform DevOps engineer) looking to start using the Operator + valkey-resources chart in dev/staging/integration environments
+  * Confirmed usable today for dev environments, not GA yet, READMEs cover setup, Ishan offered Slack support
+- Shahtab Khandakar testing early versions in a real OpenShift environment
+  * Use cases include Bloom filters for GenAI workloads
+  * Main blocker: external connectivity to cluster-mode Valkey from outside the cluster (MOVED redirects, advertised address mismatch), 3-4 related issues already open on external access/ingress
+  * Kyle has worked on this exact problem for a customer demo, some of it may be upstreamable, will follow up
+  * Shahtab to write up findings and reference the issue in the Operator Slack channel
+- Blog post proposed: joint post on Operator + valkey-resources, what/how/try-it, explicitly not production-ready yet
+  * Demo code already exists, Ishan to send Kyle a draft, targeting next week (Thursday realistically)
+- ValkeyConf CFP closes Sunday
+  * Joe + Bjorn co-presenting a state-of-the-operator talk, CFP going in by Sunday
+  * Joe registered for Contributor Summit, Kyle encouraged everyone to attend
+  * Ishan's multitenant Valkey talk accepted at Percona Live
+  * Same talk rejected at Open Source Summit EU as a "product pitch", recurring misconception that Valkey is a product not an open source project
+    + Ishan to forward the rejection to Kyle, Kyle to raise with Linux Foundation contacts, Roberto to support
+- Discussed moving the weekly meeting to Thursday, 14:30-15:30 UTC (30 min earlier than current slot)
+  * Reduces clash with the active-active discussion, which currently overlaps this exact slot
+  * 15:00 UTC onward works best for India, 14:30 UTC is an acceptable compromise
+  * Ishan to send a poll today, change could take effect next week
+- Martin flagged a broken charts link (404) at the bottom of valkey.io/valkey-helm
+  * Ongoing discussion to retire that valkey.io page in favor of serving directly from the repo, Kyle to get it fixed either way
+
+
 ### Tech call 2026-07-24 (15:00 UTC)
 
 - Valkey 9.1.1 released as an emergency; valkey-helm updated accordingly.
