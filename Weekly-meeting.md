@@ -3,6 +3,59 @@ We typically have a weekly meeting every Friday at 15:00 UTC.
 
 ## Past meetings
 
+### Tech call 2026-08-07 (15:00 UTC)
+
+- Meeting slot moves from next week onwards to Thursday 14:00-15:00 UTC (one hour earlier than today), agreed after several weeks of low attendance on the current slot
+- Maintainer access still blocked
+  * New maintainers are not yet members of the Valkey GitHub org (Deepak, Sagar, Dan at least), Roberto following up
+  * Ishan still has no access to the project board
+  * Open question: four boards (operator plus one per Helm chart) or two boards (operator plus all Helm charts). Not decided
+- Operator board walkthrough (Joe)
+  * Board needs a tidy up, some issues are duplicated and some epics need breaking down further
+  * Config management issues largely deferred past 1.0, e.g. reverting a default config once it becomes unmanaged, workaround is to roll the pods
+  * Anything touching CRDs blocks 1.0, since 1.0 moves to the beta API version and carries stronger compatibility guarantees
+  * Client establishment internals rework deferred, it would be disruptive to anyone with open branches
+- TLS and `spec.networking` design
+  * Sandeep has a design covering the different TLS models, Joe has expanded on it and commented on the issue
+  * Only phase one is proposed for 1.0: move what exists today into the new CRD shape, so everything after that is additive rather than breaking
+  * Joe to create a sub issue for the move and attach it to 1.0, waiting on a thumbs up from Sandeep first
+  * mTLS and split TLS go into 1.0 only if they happen to be ready in time
+  * cert-manager raised by Deepak as a standard integration that belongs in the spec. Joe's understanding is the current design can consume cert-manager certificates but would not integrate with it, wants comments on issue 360 from people stronger in this area
+  * External access and discovery stay deferred past 1.0. Ishan noted several PR threads asking for external access, agreed to pick it up after the conference. Joe flagged scope creep against the agreed 1.0 list, could land as 1.1
+  * In cluster TLS is a hard requirement for telecom (Ericsson, Verizon) and fintech users. Joe does not use TLS today but wants TLS by default through the operator on migration
+- Operator releases
+  * v0.4.0 went out last week
+  * v0.5.0 deferred to next week to pick up the two bug fixes now on main (the one that took down the cluster, and the one that recovers from a broken cluster) plus two PRs, one needing another round of testing and one needing review
+  * Deepak to help test and review both PRs
+- Sentinel support in the operator (Deepak)
+  * Design almost ready, working through the earlier design and Joe's comments on master name
+  * Adding DNS based discovery, the previous approach relied on IP which breaks because pod IPs are not sticky
+  * Self review in progress, will raise in a couple of days along with a task split plan so it does not land as one huge PR
+  * Joe suggested GitHub's stacked PR feature to break it into CRDs, then primitives, then wiring
+- Operator scope: standalone, replication and replication via Sentinel are not in V1, they come in 1.x. Silvio would eventually like the operator to create small standalone instances for cache use cases, not a priority now
+- Cluster mode in valkey-helm, PR 175 (Ankit Pati, Salesforce)
+  * Recap of the agreed split for the guest: valkey-helm does standalone and replication (Sentinel later), valkey-operator owns cluster lifecycle, valkey-resources creates the cluster
+  * Ankit's case: needed at work to move off MemoryStore for Valkey, in production since late June serving roughly 2M concurrent requests, unit tested and functionally validated, does not regress existing standalone or replication paths. Community demand is real, many orgs cannot get an operator approved or lack permission to install one
+  * Silvio: no major issue with the code, but no control plane means no runtime decisions. Losing a primary that cannot come back, resharding, running out of space, none of that can be handled by a static deployment. Concern is about what we would be shipping to users, not about the PR quality
+  * Deepak: same position, the operator has the brain not the server. Will review if tagged
+  * Ishan: rejection was driven by PR size, the group agreed on atomic PRs so they can be tested quickly. Same standard was applied to Deepak's multi change PRs
+  * Ankit: commits are atomic even if the diff is not, happy to review commit by commit or split into stacked PRs on logical boundaries
+  * Ishan raised ecosystem coverage: JSON, search, Bloom filters ship via the Valkey bundle and the operator reconciles them, maintainers have to support the full ecosystem not just plain caching
+  * Joe: maintaining cluster in two repositories doubles the maintenance burden on a time limited team, and terminology would have to match exactly between operator and Helm or the user experience gets confusing. Also flagged the Istio work in the PR
+  * Istio: Silvio asked for it to be a separate PR. Ishan added it must be opt in, same call that was made on HAProxy in the Sentinel chart
+  * Outcome: cluster mode is not landing in valkey-helm before GA. Revisit after GA, possibly for v2. Ankit to split out the functional test harness as a standalone PR covering existing chart features first, which Silvio sees as the highest value piece. No hard commitments on what else can be merged
+- valkey-resources
+  * Ishan landed E2E tests, PR posted in the channel, asking for human review rather than relying on the AI review. Bjorn flagged two critical comments from the AI review worth looking at. Some findings come from drift between the issue and the implementation
+  * Ishan is opening draft issues to break the values spec apart, currently the whole spec file sits in values, so anything can go in. Issues are meant as contributor entry points
+  * Silvio: valkey-resources has to move in lockstep with the operator as CRDs change. Bjorn: a lot of operator PRs merged last week, Helm needs to catch up
+- Releases: Silvio to clean up, test and cut releases for the PRs received but not yet released, straight after this call. Ishan joining to learn the release process
+- GA deadline is 4 October 2026 for the charts and the operator, effectively a week earlier given Ishan is travelling through September. Announcement lands at ValkeyConf
+- Conferences
+  * Valkey Contributor Summit is on the Tuesday, the day after ValkeyConf on Monday, https://events.linuxfoundation.org/valkey-contributor-summit/. Bjorn suggested it as a good venue for an operator discussion, likely a roundtable format
+  * ValkeyConf submissions: Ishan and Silvio on state of the Helm charts, Bjorn and Joe on the operator. Co-speaker mix up to fix, Silvio only sees the session talk and not the lightning talk, Ishan to correct
+  * GopherCon India CFP closes next Saturday. Ishan and Deepak may submit on writing the Go operator and how it integrates with Helm
+  * KCD Gujarat: Ishan and Deepak attending, rest of the team to be confirmed
+
 ## Tech call 2026-07-31 (15:00 UTC)
  
 - Light agenda, most topics covered in depth last week; Silvio, Dan, Bjorn, and others were out
