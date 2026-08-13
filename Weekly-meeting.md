@@ -3,6 +3,66 @@ We typically have a weekly meeting every Friday at 15:00 UTC.
 
 ## Past meetings
 
+### Tech call 2026-08-13 (15:00 UTC)
+
+- Operator v0.5 released this week
+  * Deploys the remaining scheduling API pieces for zone spreading, needed for production use
+- Valkey Helm 0.11.0 released last Friday
+- valkey-resources chart still at 0.1.3
+  * Should still work with the new operator, but not yet confirmed
+- Compatibility matrix discussion (Operator/Helm chart versions vs supported Valkey engine versions)
+  * Examples shared: [[Strimzi](https://strimzi.io/downloads/)](https://strimzi.io/downloads/), [[containerd](https://containerd.io/releases/#current-state-of-containerd-releases)](https://containerd.io/releases/#current-state-of-containerd-releases)
+  * Currently supporting Valkey 9.0, 9.1, 9.1.1 only (atomic slot migration only implemented from v9)
+  * Should also track Kubernetes version compatibility as a separate matrix dimension
+  * Open question deferred: long-term policy on whether older Operator major versions keep getting new engine-version support, or whether that only happens via new major versions
+    + Leaning towards mirroring whatever the Valkey engine project itself supports for EOL purposes
+    + Revisit after GA, at ValkeyConf
+  * Action: raise a GitHub discussion on the Operator compatibility matrix, target having it in place around Operator v0.6, ahead of ValkeyConf
+  * valkey-resources default image version stays at 9.0.0 unless overridden in values
+- Sentinel PR [[#234](https://github.com/valkey-io/valkey-helm/pull/234)](https://github.com/valkey-io/valkey-helm/pull/234) / HAProxy PR #235
+  * Ishan has load and pod-kill tested #234, wants a second reviewer with more Sentinel experience
+  * Joe flagged #234 currently runs Sentinel as a sidecar
+    + Problematic at scale: forces a fixed minimum replica count just to hit Sentinel quorum, high egress cost
+    + Will leave feedback on the PR
+  * HAProxy (#235) is optional opt-in, lets non-Sentinel-aware clients reach the current master
+    + Adds an extra dependency to patch/monitor for vulnerabilities (Silvio's concern)
+    + Requires users to have org policies that allow HAProxy, since it must be explicitly enabled alongside Sentinel
+- valkey-resources CRD/spec design
+  * Question raised: should the chart abstract the spec instead of having users dump the whole CR spec into values?
+  * Silvio: Helm charts should abstract away raw Kubernetes objects; dumping the full spec into values undercuts that, but validate via user feedback
+  * Ishan, Sagar, Dan to discuss internally and present a proposal next call
+  * Kyle's team to help collect user feedback on valkey-resources
+- Singleton stateful sets for Helm (mirroring Operator architecture) — parked
+  * Raised by Joe: separate stateful set per primary/replica, matching Operator design
+  * Philosophy stays: Helm chart is for basic/simple deployments, complex topologies go through the Operator
+  * Deferred to ValkeyConf rather than expanding scope pre-GA
+- Terminology: reconfirmed "shard" follows Valkey engine terminology (slot-owning pair), cluster mode only, not standalone/replication
+- E2E tests for valkey-resources need review: Sagar to review (Ishan can't review his own PR)
+- Merge queues in the Operator repo
+  * Current requirement (branch must be up to date before merge) working fine so far
+  * Leave as is for another month before reconsidering full merge queues (known history of GitHub merge queues losing commits)
+- Vulnerability scanning: parked for now
+  * Docker Scout suggested as an option
+  * Revisit in ~2 weeks / after ValkeyConf
+  * Goal: near-zero CVEs by GA
+- GA launch planning (Kyle)
+  * Need to get ahead of blog posts/videos/press before GA around ValkeyConf, to avoid the project's past pattern of scrambling late
+  * Will start a thread gauging who can participate given employer restrictions, and loop in the Linux Foundation PR team for coverage/spokespeople
+  * Ishan can participate personally; any press quotes attributed to "Ishan Jain" only
+- Qing & Mads
+  * Currently on a patched Valkey Helm chart with Sentinel (not clustered), custom images, no Operator in production yet
+  * Interested in migrating to the Operator; will run test setups, review the Sentinel PR, and look for other interested teams
+- Deepak
+  * Testing/benchmarking on the Operator, plus chaos testing via Litmus Chaos (tied into Bjorn's PR)
+
+#### Action Items
+
+- Ishan: raise GitHub discussion on Operator version compatibility matrix; publish meeting minutes; collect valkey-resources user feedback
+- Sagar: review valkey-resources E2E test PR
+- Joe: leave sidecar vs. stateful-set feedback on PR #234; confirm valkey-resources 0.1.3 compatibility with Operator v0.5
+- Kyle: start a thread on GA launch collateral/press planning; research non-module cases where atomic slot migration may not apply
+- Ishan, Sagar, Dan: discuss valkey-resources spec design internally, present next call
+
 ### Tech call 2026-08-07 (15:00 UTC)
 
 - Meeting slot moves from next week onwards to Thursday 14:00-15:00 UTC (one hour earlier than today), agreed after several weeks of low attendance on the current slot
