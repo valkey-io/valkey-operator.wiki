@@ -1,7 +1,100 @@
 # Weekly meeting schedule
-We typically have a weekly meeting every Friday at 15:00 UTC.
+We typically have a weekly meeting every Thursday at 14:00 UTC.
 
 ## Past meetings
+
+### Tech call 2026-08-20 (14:00 UTC)
+- Repo status
+  * Operator: 5 PRs merged this week, remaining open PRs targeted at the next release, so a release can go out next week
+  * valkey-helm: 2 PRs approved and waiting on a final review from Joe before merge, plus 4 open PRs and a set of issues
+  * Daan has raised PRs around the networking/gateway API refactor, still pending review
+  * Deepak raised a design proposal for the new Valkey and ValkeySentinel CRDs, review async and leave comments on the discussion
+- 1.0 GA target moved out of ValkeyConf
+  * Joe proposed not aiming for 1.0 GA at ValkeyConf
+    + Data safety and recovery of an unhealthy cluster back to healthy still need verification
+    + Docs need work, including moving some of it onto valkey.io under the Valkey Docs project
+    + Everyone is contributing on spare cycles, so keep working as-is, revisit towards the end of the year, and target early next year, by which point more CRs beyond ValkeyCluster may be ready
+  * Daan played devil's advocate: scope is being pulled in by requiring multiple deployment types before GA
+    + A deliberate 1.0 of ValkeyCluster production ready with data integrity, then build from there, would ship sooner and generate real-world mileage
+    + 1.0 goals are not written down anywhere, so there is a risk of the goalpost moving indefinitely
+    + Willing to help fill in the open items on the 1.0 project board
+  * Joe: the commitment is that 1.0 covers ValkeyCluster, plus any other CR that happens to be ready by then. The blocker is confidence and testing, not Sentinel
+  * Bjorn: it would help GA credibility to be able to point at an org running it for a sustained period
+  * Daan currently runs it in two non-production clusters and one production cluster
+    + A few thousand WebSocket clients tracked in Valkey, roughly 1k ops/sec, 3 shards, on-prem, no persistent storage
+    + Also a Valkey-backed Atlantis instance with near-zero traffic
+    + People are reasonably vigilant about moving more critical workloads before the project calls itself production ready, which is a bit of a circular problem
+  * Yannick introduced himself: evaluating the operator for a fairly large setup at a financial institution in Germany, wants to feed learnings and fixes back upstream, targeting running it within the next quarter
+- Support matrix (Kyle's issue)
+  * Bjorn: needed before GA as a baseline, otherwise it becomes a constant question. Not a blocker for the ValkeyConf talk
+  * Deepak: required at 1.0, not before
+  * Joe: not against it, it comes down to who has time to produce it
+    + Suggest labelling the issue Help Wanted, and it may end up folded into the user guide / docs work
+- Security scanning and CVEs
+  * Ishan: compliance-heavy orgs cannot take medium, high or critical CVEs into production, lows can sometimes be waived, so a CVE story is needed for adoption regardless of version number
+  * Bjorn: concrete first step is enabling the scanning features in GitHub and getting the dependency upgrade routine running now
+  * Deepak: code churn stays high until 1.0, so new CVEs will keep landing, and maintainer bandwidth is already tight
+    + Better to do the security pass as part of the run-up to 1.0 rather than now
+    + Flipkart will start onboarding production use cases around October or November regardless of the operator's 1.0 status
+  * Daan: separate from CVEs, GitHub code scanning (GitHub Advanced Security) is not enabled on the operator and gives good results elsewhere
+    + Example: [runatlantis/atlantis#6312](https://github.com/runatlantis/atlantis/pull/6312#issuecomment-4078264588)
+    + Worth aligning with how Valkey core does it and introducing the same on our repos
+  * Joe: happy to add the scans. For this and any other needed work item, raise an issue with the Help Wanted label so someone can pick it up
+  * Action: Ishan to run a scan locally first, bring the report back, check with Kyle how Valkey core handles this, and present next week
+- Roadmap review (pulled up from the May meeting notes)
+  * Live config changes: done. Additional support: scrapped. Enhanced topology spread: done
+  * Enhanced TLS: ship whatever state it is in at the time
+  * Metrics and observability: broadly there, but missing a guide on what to monitor once deployed, which signals matter, and how to tell when a cluster is stuck in reconciliation
+  * Hardening is a large item not represented on the board
+  * General agreement the project board does not map the remaining work accurately, and the outstanding items do not fit into four to six weeks on spare cycles
+- Sentinel
+  * Deepak's design discussion is long, review it async and leave comments. He is writing code alongside the discussion so momentum is not lost
+  * valkey-helm has a long-running Sentinel support issue
+  * StatefulSet separation for Sentinel and Valkey has been tested by Silvio and Quinn (Quinn could not join)
+  * Silvio ran the new Sentinel PR and saw no issues, will help troubleshoot the problems Quinn hit so users do not run into the same thing
+  * Silvio is currently going through the Sentinel probes issue, internal probes are not quite working
+- Chaos testing and failover verification
+  * Bjorn rebased the chaos testing PR [#203](https://github.com/valkey-io/valkey-operator/pull/203) and is working through the bot findings, hoping to merge it as a base for these tests
+    + Finds the bots genuinely useful even though they add noise
+  * Erkan tested in Docker with one shard, one primary, two replicas, and killed the primary
+    + Valkey itself could not promote with no primary left, and the operator stepped in and elected a replica
+    + Behaves as documented for the no-persistent-storage case
+  * Daan's earlier load test used valkey-benchmark with get/set at a few thousand ops/sec, then killed a primary by shutting down the VM gracefully, producing roughly 20ms of client-side errors
+    + Not operator specific, since that path is Valkey's own failover
+  * Agreed the more valuable thing is real fault injection, for example killing the network interface rather than shutting a VM down gracefully, which is not comparable to a VM dying
+  * Daan will open an issue asking for proper chaos testing so people can contribute the data they already have
+    + Will link a paper on out-of-the-box fault injection for operators (fuzzing-style, already applied to CloudNativePG): [ACM DL](https://dl.acm.org/doi/epdf/10.1145/3600006.3613161)
+  * Bjorn: this data is needed before GA so we know which scenarios we handle correctly
+  * A user should never be exposed to a stuck reconciliation; if the operator is stuck reconciling, that is a bug
+- Benchmark follow-up (Daan, posted in chat)
+  * Re-ran with multi-threaded benchmark clients (`--threads`) and higher concurrency, since the previous single-threaded numbers were measuring the client's ceiling rather than the server
+  * At moderate concurrency (4-8 threads) the gap versus Redis OSS on VMs is 5-7%, much narrower than the 15-20% reported earlier
+  * At 16 threads with a 4-CPU client, the VM-based Redis pulls ahead significantly, roughly 2.2M vs 780k req/s
+    + Likely the CNI overlay (Cilium IPSec + VXLAN) stacking encapsulation and encryption on top of application-level TLS, but that needs verifying
+  * Caveat: mostly SET only, so far from representative. Failovers observed were unremarkable
+- Image registry
+  * Question raised on whether to publish to GHCR in addition to Docker Hub, given Docker Hub rate limits under frequent pulls in a cluster
+  * Noted that in practice most orgs mirror or pull through their own registry anyway, so rate limits are less of an issue
+  * valkey-container already publishes to both GHCR and Docker Hub, so we should do the same
+  * Action: Ishan to raise an issue and update the operator publish workflows
+- valkey-helm issue triage
+  * Split primary and replica into two StatefulSets: previously decided against
+    + Silvio wrote the replication part and will take another look, since ValkeyCluster does it for both
+  * Namespace override: already merged, issue is stale and can be closed
+  * Related issues: [valkey-operator#375](https://github.com/valkey-io/valkey-operator/issues/375), [valkey-helm#178](https://github.com/valkey-io/valkey-helm/issues/178)
+- valkey-resources spec size
+  * Question: should we start splitting or abstracting the spec instead of dumping it into the values file?
+  * Daan: not the right focus at this maturity
+    + The spec is still expected to change before a stable version, so build abstractions after GA once we see people hitting real pain with large values files
+  * Joe raised a future direction: multiple Valkey clusters often need the same users
+    + Rather than copy-pasting users across manifests, define users once and reference them from the cluster spec via a users ref
+    + Worth capturing as an issue rather than acting now
+  * Agreed to leave the spec as-is and revisit once more use cases are visible
+- Networking API refactor
+  * Daan is blocked on his own time, not on design
+  * Reviews on the open PRs would be appreciated so TLS can be used on the operator in live clusters
+  * He is on PTO until Wednesday, no rush
+ 
 
 ### Tech call 2026-08-13 (15:00 UTC)
 
