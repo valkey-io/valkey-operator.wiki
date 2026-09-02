@@ -3,6 +3,79 @@ We typically have a weekly meeting every Thursday at 14:00 UTC.
 
 ## Past meetings
 
+### Tech call 2026-08-27 (14:00 UTC)
+ 
+Attendees: Ishan Jain, Kyle Davis, Joe Heyburn, Bjorn Svensson, Deepak Punjabi, Silvio Gissi, Martin Konrad, Shashikanth
+ 
+- Chairing
+  * Joe is on PTO for the next two weeks and Ishan may be travelling.
+  * Kyle agreed to chair if given some notice, with Bjorn as the fallback. We will not cancel a week's call for lack of a chair.
+- valkey-helm
+  * Sentinel PR has been reworked for security. The original approach injected all passwords into the Valkey pod. Only the password that is actually needed now goes into the configuration, everything else is hashed.
+  * Silvio still needs a final check on passwords. The Sentinel password may be injected twice. Also confirming that any plaintext password lands on a RAM-backed file rather than disk.
+  * Sentinel has been tested successfully by Silvio and by another community member.
+  * The earlier bug where every pod identified itself as the primary is resolved. Root cause looked like pods not being able to talk to each other in one test setup, so replication never connected. Discussed whether the operator could detect a replica count mismatch and act on it, which is not possible on a static Kubernetes deployment.
+  * Plan agreed: ship Sentinel as experimental in a new minor version first, collect feedback for a couple of weeks, then cut 1.0.
+  * We need a list of cleanups before 1.0. Anything that grew organically in the chart and that we do not want long term must be fixed now, since 1.0 is the last chance for breaking changes.
+  * Kyle noted that 1.0 under SemVer means we do not change the documented API. It does not mean zero bugs in production, and we are unlikely to get anyone running at scale on a pre-1.0 chart. Recommendation is to define a testing plan, execute it, go GA quickly, and fix bugs as they surface.
+  * We do not have a testing plan for valkey-helm today. One is needed, with specific coverage for Sentinel. Kyle will assign QA resources once the plan exists.
+  * Target: valkey-helm 1.0 GA by ValkeyConf in October. Kyle will communicate this to the ValkeyConf organisers.
+  * Chart scope reminder, since the 1.0 version question came up:
+    + `valkey-helm` deploys standalone, replication and Sentinel using standard Kubernetes resources. It will never support cluster mode. This is the chart going to 1.0.
+    + `valkey-operator` chart deploys the operator and CRDs only.
+    + `valkey-resources` deploys the operator-managed CRs (cluster mode today) and requires a running operator to reconcile them.
+- Operator
+  * Almost all PRs merged in the last week were bug fixes. Some work around ACLs. No strong theme beyond hardening existing features. Help reviewing open PRs and picking up issues is appreciated while Joe is away.
+  * Joe has been reviewing Deepak's `Valkey` and `ValkeySentinel` CRD design. The structure is good, remaining work is ironing out assumptions about how Valkey nodes get provisioned given that these CRDs reuse the same resources.
+  * Joe to raise an issue proposing that Valkey instances always come up with an init container, with the scripts fed in via a ConfigMap. That way the pod template does not change when we decide the init logic is or is not needed, only the scripts change. Adding or removing an init container conditionally would otherwise roll every pod. The same idea may apply to Valkey cluster nodes.
+  * Bjorn has been working on making CI run significantly faster.
+  * Joe planned to cut a release the following day (0.6 or 0.7), skipping any non-critical or narrowly scoped bug fixes.
+  * Deepak received review comments on the Sentinel design. No major changes needed at this stage, the comments apply to later stages and will be folded in when the Sentinel controller is written. PR order: Valkey types (already raised), Valkey controller, Valkey replication, Valkey Sentinel types, Valkey Sentinel controller, then edge cases and bug fixes.
+- Operator scale and limits
+  * <https://github.com/valkey-io/valkey-operator/issues/407> chore: define default deployment scope and tune operator resource limits.
+  * Bjorn has been installing many clusters and scaling them up and down to find the limit. The operator OOMs when creating large clusters with many shards, because it fetches all cluster node information and builds a slot map. The constraint is operator memory, not the number of keys.
+  * We need to define the deployment scope we expect to support, know where we fail before 1.0, and document how users can raise the limits. Testing so far has been on kind, not on a real or cloud Kubernetes cluster.
+  * The operator reconciles one cluster at a time on a single goroutine. There is effectively no limit on the number of clusters while everything is healthy. The concern is failure cases and failure detection time on large clusters. Parallel reconciliation may be needed later and will increase memory use further.
+  * Deepak: operator startup time depends on the watches we set up and the number of objects being watched, for example 10k secrets backed by a decryption or vault service. We should expose reconcile time via the standard controller-runtime metrics, which already have a generic Grafana dashboard, as part of the metrics work.
+  * Shashikanth joined and is evaluating cluster mode for a large scale use case. Roughly 1 billion QPS cumulative, with individual clusters in the 150M to 250M QPS range and values under 1KB. Current setup is a custom architecture with multiple Redis instances per node and custom replication, which is becoming a maintenance burden. Prior experience with another Redis operator at around 200 nodes was that reconciliation was too slow to recover from blips, leaving the cluster unstable.
+  * Shashikanth will try the operator plus `valkey-resources` charts and report back a pre-prod matrix (cluster size, number of clusters, achieved throughput), with internal details obscured.
+  * Kyle on the 1 billion RPS test: <https://valkey.io/blog/1-billion-rps/>. 2000 nodes is the largest tested. It was run on AWS without Kubernetes at roughly $28k per hour. Credits and resources can be obtained if we need them, though the AWS program is year based and we are three quarters through the year.
+  * Largest production Valkey deployment Kyle has seen is around 800 TB, close to a petabyte, with surprisingly low throughput requirements.
+- Testing and benchmarking plan
+  * Do not benchmark prematurely. Spend the next month or two defining what we want to test and check whether anything in the pipeline before 1.0 would invalidate the results.
+  * Scale is multi-dimensional. Proposed a 3x3 matrix of data size against throughput (small, medium, large on each axis), plus spot tests for super jumbo on each axis separately. The 800 TB class should not be in the matrix, but we should expect issues from that class and consider a scaled-down test that simulates the same limitations.
+  * Any published benchmark must state the request and value size, not just the operation count. The 1 billion RPS number was based on roughly 8KB GET and SET.
+  * We also want an operator-level answer for advocacy: how many clusters can one operator handle at a given CPU and memory limit, at a given shard count per cluster.
+  * A metrics stack needs to be stood up alongside the tests to measure pressure on the operator.
+  * Preference for participation from multiple organisations rather than a single vendor result.
+  * Ishan will take up the testing work.
+  * Martin's target is 70 to 100 Valkey clusters in production within the next year, with roughly 30 to 60 GB of disk, so on the smaller end.
+- Security and vulnerabilities
+  * <https://github.com/valkey-io/valkey-operator/issues/405> TLS is in scope for 1.0. Daan Vinken is taking care of it.
+  * Ishan will start on the vulnerability side next week with a local Docker Scout report for the operator.
+  * Joe: several people said last week that identifying known vulnerabilities is a prerequisite for production use. If the scan is quick, do it and fix the low-hanging fruit, but we will not meet every requirement at 1.0 and should iterate.
+  * Kyle will connect Ishan with Roshan, who handles security and vulnerability reports for Valkey core, so the operator aligns with project-wide standards rather than inventing its own. The project's standard security reporting mechanism should already be available to us.
+  * Two levels exist: what the project ships, and hardened distributions from vendors such as Chainguard and Docker with SBOMs. We should align with core and let the ecosystem handle the top tier.
+  * Ishan will check whether Docker can help, given they now publish hardened Valkey containers.
+- Configuration and naming, feedback to Valkey core
+  * Kyle asked what guidance the operator group wants to give core on how configuration options are surfaced and named.
+  * Joe: prefer enums over true/false in Valkey config. The operator already abstracts booleans into enabled/disabled style modes, because an API option usually ends up extending beyond two states. This is more declarative, and these configs can already be set through the config spec, which is a map of string to string.
+  * Repeated configs such as `include` and `loadmodule` remain hard to adapt to the operator. There is no desire to keep supporting that pattern. Highly complex configs also tend to go untouched by users.
+  * Naming: primary and replica are the preferred terms. Some surfacing in the API makes it hard to move away fully, but master and slave should not appear in the operator where avoidable. In 9.0 a number of deprecations were reversed, and the only ones kept were master/slave terminology, which signals the project direction.
+  * Deepak has used `monitorName` instead of `masterName` in Sentinel, in line with Kubernetes moving away from master/slave and blacklist/whitelist terminology. The operator uses progressive language as a wrapper.
+  * The Sentinel PR currently uses master and replica. Silvio and Ishan to check with the contributor and align it.
+  * Ishan proposed inviting Madelyn or someone else from core to a future call and setting aside around half an hour for the configuration and nomenclature discussion, to keep core and the operator moving in the same direction.
+- Documentation and user feedback
+  * Martin installed the operator on two dev clusters. It works aside from minor issues.
+  * The quick start guide needs a more comprehensive cluster CRD example. What is there today does not cover enough to run something beyond a throwaway test.
+  * Bug found: a ValkeyCluster was defined with an ExternalSecret providing admin credentials. The ExternalSecret was initially broken so no secret was created. Once it was fixed and the secret appeared, the operator did not notice and did not continue creating the cluster. Joe confirmed this sounds like a bug and the operator should be resilient to it.
+  * Martin to raise both as issues, with the bug made reproducible, and may attempt a fix himself. All issues are welcome, they are not clutter.
+- Releases and timelines
+  * The operator is not GA for ValkeyConf. Operator GA is targeted for Q1, around January.
+  * valkey-helm is targeted to be GA for ValkeyConf.
+  * October through December is difficult for scheduling. October is festival season in India, November and December are the UK and US holiday season.
+  * Version support matrix: the operator currently supports Valkey 9.0, 9.1 and 9.1.1. An issue is open and being discussed. We should start on documentation for this and get it onto the website.
+
 ### Tech call 2026-08-20 (14:00 UTC)
 - Repo status
   * Operator: 5 PRs merged this week, remaining open PRs targeted at the next release, so a release can go out next week
