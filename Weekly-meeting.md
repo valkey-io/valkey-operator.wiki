@@ -3,6 +3,84 @@ We typically have a weekly meeting every Thursday at 14:00 UTC.
 
 ## Past meetings
 
+### Tech call 2026-09-03 (14:00 UTC)
+
+- Operator v0.6.0 released on Tuesday (thanks Bjorn)
+  * Around 15 PRs, mainly TLS certificate changes and ACL changes (validating commands in allowed settings)
+  * Metrics exporter upgraded to a newer version
+  * Upgrading will trigger a rolling restart of pods due to these changes
+  * Next release will support changing the Valkey version
+  * Daan has rolled v0.6.0 out to 6 Kubernetes clusters
+  * Review backlog on the operator is still large, reviews welcome
+- valkey-helm
+  * Emergency release to pick up the Valkey 9.1.2 security fixes for the standalone chart
+  * Large backlog of open PRs. Closing stale PRs previously drew pushback from contributors who don't attend this call
+- Docker Hardened Images (DHI)
+  * Docker builds and publishes a DHI for the operator and a DHI Helm chart. This is done by Docker, not by us
+  * Operator DHI currently shows 4 high and 1 low CVE, and details are enterprise only
+  * Ishan raised a request for maintainer visibility in the Docker Captains channel, will follow up on the Captains call
+  * Kyle: Percona has an unreleased operator image scanned with Docker Scout that should surface the same CVEs without a paywall. Kyle to check
+- Default Valkey version in `valkey-resources`
+  * Currently defaults to 9.0.0 via the operator CRD default
+  * Agreed approach: pin the latest supported Valkey version in the chart default values, bump it with each release, and call it out in release notes. Users can override the image
+  * Publish a compatibility matrix in the docs (chart version, default Valkey version, supported Valkey versions, supported Kubernetes versions), similar to Strimzi
+  * Supported Valkey versions: 9.0, 9.1.x, and 9.2 once released
+  * Related issue proposes an operator binary flag to report the default Valkey version
+  * Image catalog CRD (CloudNativePG style) to decouple operator and Valkey versions is premature. Open a long term issue
+- Why 9.0+ only
+  * The operator relies on a config for failover on shutdown that does not exist before 9.0, so older versions crash
+- Atomic slot migration and modules
+  * Some modules (e.g. search) disable atomic slot migration when active. The operator does not handle this today
+  * We need to document that the operator is not compatible with valkey-bundle until search supports atomic slot migration
+  * Kyle: core is roughly 50x more used than the bundle, and much bundle usage is automated testing. Prioritising core remains the right call
+  * Kyle to share the relevant issue links
+- Documentation on valkey.io
+  * Sub-project docs are not published on the website until RC stage, to avoid users assuming GA
+  * Process: open an issue/PR on valkey-doc and tag Kyle, his documentation writers will help format
+  * Create the issue now, publish at RC
+  * Auto-generated CRD reference can be integrated into the valkey-doc topic page via a GitHub Action
+- valkey-helm Sentinel PR
+  * Long running, and AI-generated changes have added noise
+  * Silvio proposes merging it as **experimental** once he confirms clear text passwords are no longer written everywhere (a no-go otherwise)
+  * Known rough edge: does not work with GitLab, which requires the default user, while the chart uses a dedicated Sentinel user by default
+- Release channels for valkey-helm
+  * Silvio proposed separate early and stable release trains so features like Sentinel can be tested earlier
+  * RC releases must go to a separate channel, otherwise tools like Renovate will pick them up as regular upgrades. The release script needs to detect RCs
+  * Everything is pre-1.0 today. Revisit after 1.0, likely October
+- Supporting new Valkey versions in the operator
+  * The operator will trail Valkey GA: after an engine GA, release an operator RC with support for the new version, let it bake for 2 to 3 weeks, then release GA
+  * Reason: features have been pulled between the final engine RC and GA, and the project has limited capacity for emergency fixes
+  * Keep tracking core development (e.g. config changes) so work can start early
+  * Kyle will share this sequencing with the core team
+- Core meeting cross-attendance
+  * Not required every week. Watch the core agenda for operator-impacting items, attend as needed, and read the notes
+- Meeting agenda
+  * Agreed to use the GitHub wiki for agenda items, with a cutoff before the call (e.g. 12 to 24 hours) so items are not added last minute
+- Config enum values and downgrades (Bjorn)
+  * Found while reviewing Sandeep's config version gating PR
+  * If a user upgrades Valkey, sets a new enum value, then downgrades, the operator pushes a value the older version does not understand and Valkey crashes on startup
+  * The operator already strips configs unknown to a version, but enum values add another layer
+  * Options: maintain a map of enum values per version, or push core to add "since" metadata for configs (there is an open core issue to move config definitions to JSON)
+  * At minimum, document the downgrade risk
+  * Kyle to review the issue and raise it with core
+- Passwords in clear text (Silvio)
+  * Replicas and Sentinel need plaintext shared secrets, which today end up in the config file
+  * Asked whether Valkey could read these from environment variables or files
+  * Kyle: configs can be passed as server process arguments. Open question whether Valkey sanitizes them from the process command line. Silvio to check
+  * Kyle to raise the request with core
+  * Sandeep: some organisations do not allow secrets (even hashes) in Kubernetes Secrets and want to load from Vault directly, e.g. via a customisable init container. Other operators (Cassandra, Postgres) document Vault integration
+  * Daan: native secret provider integrations risk scope creep and are premature before GA. Create an issue to track
+- TLS, networking, and external access (Daan)
+  * TLS and networking API redesign is basically done
+  * External access is on the back burner. Needs a decision between one Service per shard and one Service per Valkey node, with issues favouring each. Still part of the API redesign needed before GA
+  * Daan is aiming for GA before the start of next year
+- mTLS
+  * Daan has approval to move a region to production with the operator, and mTLS is a prerequisite
+  * Sandeep's mTLS PR is ready, needs a rebase on Daan's changes, expected by Monday
+- Automated operator testing
+  * Daan started running an external, fuzzing-style tool that analyses the CRDs and injects faulty inputs. One bug found already
+
+
 ### Tech call 2026-08-27 (14:00 UTC)
  
 Attendees: Ishan Jain, Kyle Davis, Joe Heyburn, Bjorn Svensson, Deepak Punjabi, Silvio Gissi, Martin Konrad, Shashikanth
