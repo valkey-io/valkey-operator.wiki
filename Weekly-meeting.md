@@ -3,6 +3,21 @@ We typically have a weekly meeting every Thursday at 14:00 UTC.
 
 ## Past meetings
 
+### Tech call 2026-09-10 (14:00 UTC)
+
+The recording of this meeting failed, so here are some notes from this call:
+
+- Operator
+  * `cluster-node-timeout` not configurable (Deepak)
+     - Short discussion and group agreed that it should be configurable.
+     - Deepak will create an issue for a wider audience for more input.
+  * Discussions on which Valkey version the operator should provide.
+     - Gist of discussions: latest patch release
+- Helm
+  * Valkey Sentinel PR needs more eyes on
+    - Review https://github.com/valkey-io/valkey-helm/pull/234
+  * Mads and Qing will help out trying valkey-resources and report any issue.
+
 ### Tech call 2026-09-03 (14:00 UTC)
 
 - Operator v0.6.0 released on Tuesday (thanks Bjorn)
