@@ -3,6 +3,84 @@ We typically have a weekly meeting every Thursday at 14:00 UTC.
 
 ## Past meetings
 
+### Tech call 2026-09-17 (14:00 UTC)
+
+- Meeting notes for 2026-09-10 are missing (recording/transcript not available). Bjorn will add his notes to the wiki.
+- If Ishan, Joe and Kyle are all out of office at the same time, we need a fourth person to take meeting notes.
+
+#### Meeting agenda
+- Ishan built an agent that generates the agenda: merged PRs, open PRs, open issues and discussions from the last 7 days for both the operator and Helm repos.
+- Feedback: useful for catching up, but keep it high level (notable changes in the last week, what is blocking people) so there is room for discussion points.
+- Kyle suggested a label on GitHub to mark PRs/issues that need discussion (similar to how the TSC handles major decisions) and generate the agenda from that, rather than walking every PR.
+- If there are no agenda items, we can fall back to going through open PRs.
+- Ishan will post the agenda in the Slack channel 1-2 hours before the call.
+
+#### Valkey Operator
+
+##### Merged / in progress
+- Bjorn added the Go profiler (pprof) to the operator for debugging. It should be documented as a debug-only option, since it can expose sensitive data.
+- Bjorn lowered the valkey-go client read/write buffer sizes. The defaults are sized for data plane use; the operator only needs control plane traffic. Can be lowered further if needed.
+- Joe: clients are currently created on every reconcile loop. Plan is a client registry/provider so connections are reused, which should further reduce memory. Joe aims to pick this up in the next couple of weeks. Buffer tuning remains important since clients will be long-lived.
+- Joe's PR improving primary role tracking in status is merged. Lag is reduced from up to ~1 min to ~5s (configurable down to ~2s), and primary pod labeling uses the same logic. This is groundwork for shard-level PodDisruptionBudgets (one node per shard, and only one primary disrupted at a time across the cluster).
+  * Longer term, it would help if Valkey published topology/failover events (similar to Sentinel) that the operator could subscribe to. There is an issue in the Valkey backlog for this.
+
+##### Client library (valkey-go vs Glide)
+- Deepak found a global lock in valkey-go node selection that can block writes during heavy failovers, and could not find a support channel for valkey-go.
+- Glide brings in a large binary and has its own memory concerns; the Glide Go client may not be actively maintained.
+- Consensus: stay on valkey-go for now; moving to Glide is not a priority.
+- Kyle will open a communication channel between this group and the client maintainers.
+
+##### Open PRs
+- Config version gating script (Bjorn): extracts configs from the Valkey repo and the version each was introduced in, replacing the manual list. Approved but not urgent. Dan's alternative (issue 430) is to validate config against a running Valkey instance. Still open for discussion.
+- Fix for pods stuck in CrashLoopBackOff: after a bad config is reverted, the operator deletes the broken pod so the StatefulSet recreates it.
+- Standalone `Valkey` CRD types (Deepak): types first so the controller can be built on them; `ValkeySentinel` type and controller to follow. The CRD will also be used for `ValkeyCell` in the future.
+- ACL e2e scan: scans the codebase for commands the operator executes and verifies the operator ACL permits them.
+- Standalone `ValkeyNode` PR (external): `ValkeyNode` is meant to be an internal CR, users should not run it directly. Joe will review the underlying use case; the new `Valkey` CRD may cover it.
+- Custom service account on cluster pods: adds flexibility for the service account name.
+- mTLS certificate-based ACL authentication: continuation of the TLS work. Structure matches the design; Bjorn left some comments.
+- Draft PRs with no activity for 2+ weeks:
+  * Chaos testing (Bjorn): needs a rebase.
+  * Parallel e2e (Bjorn): parallelizes on GitHub runners (more CI CPU, no local speedup). Sandeep suggested parallel runs within the suite instead.
+
+##### Open issues
+- Standalone node never starts because of a missing secret: the operator does not support standalone yet; a single shard with zero replicas is the current workaround.
+- https://github.com/valkey-io/valkey-operator/issues/434 Configurable cluster-node-timeout: Joe and Bjorn approved, Deepak to go ahead with implementation.
+- Deepak will follow up on his PR that has been open for a couple of weeks.
+- Deepak raised that `ValkeyCluster` names are not length-limited, so child resources with added prefixes/suffixes can be rejected by Kubernetes. Also, `ValkeyCluster` lacks unit tests for persistence in the types. Deepak to raise issues for both.
+
+##### Valkey version defaults
+- The valkey-resources chart uses the operator's default image (9.0.0). Ishan's PR bumps it to 9.1.1; 9.1.2 is out.
+- 9.2 RC was released today. 9.2 also introduces ACL roles, which we could support.
+- At minimum, the default should be the current patch version (security baseline), ideally automated.
+- Kyle: once GA, the TSC will likely expect lockstep support (test on RCs, adopt new minors within a defined time). We need to define our SLA for supporting the latest minor.
+- Decision: park this until after GA. Focus is on getting the operator to GA first.
+- The Valkey release process already opens automated PRs (containers, packages); we can piggyback on that. Ishan to look at the valkey-container repo and report back next week.
+- Helm chart version bumps are currently manual (Ishan raises, Silvio merges); can be automated.
+
+##### Replication compression config (Valkey 9.2)
+- https://github.com/valkey-io/valkey/pull/3853 adds `repl-compression` with `no` / `yes` / `lz4`. `yes` maps to LZ4 today and may change across versions (e.g. ZSTD later), which can change CPU usage significantly.
+- Kyle raised whether the operator should be opinionated here.
+- Consensus: no action. Users can set it through `spec.config` directly. The operator only abstracts config where it improves UX (e.g. TLS). Users should pin an explicit algorithm and read the release notes.
+- Keep an eye on it if similar config changes start causing issues for operator users.
+- Operator API convention: prefer enums over booleans (e.g. `disabled` instead of `enabled: false`) to allow future modes.
+
+#### Valkey Helm Chart
+- Sentinel PR (~3k lines) is under review by Silvio. It requires Pod Index (K8s 1.28+) to generate hostnames.
+- K8s 1.28 has been EOL since Oct 2024 and extended support has also ended. Agreed to drop support for K8s < 1.28.
+- Rule going forward: support a K8s version only if it is still supported by upstream or offered under extended support by a major cloud provider.
+- We need to document the support matrix of chart version, K8s version and Valkey version.
+- Silvio found an issue with release changelogs: an operator release includes Helm changes (and vice versa) since it collects everything since the last release. Needs filtering by tag per chart. Ishan to help next week.
+
+#### GA timelines
+- Valkey Operator: Q1 2027 (best case start, worst case end of quarter). Operator Helm chart GA alongside, valkey-resources chart after.
+- Valkey Helm (standalone + Sentinel): once the Sentinel PR is merged, the chart moves to v1 RC.
+
+#### Other
+- Ishan previewed his KCD talk (how the project is run across companies, the three-chart split, why the operator was needed). Deepak will join him at the booth.
+- Deepak to be added as an operator maintainer; Joe to formalise.
+- Kyle to check why Ishan is not yet in the valkey-io GitHub org.
+- Wiki editing stays limited to maintainers. Anyone else can add topics by replying to the agenda message in Slack.
+
 ### Tech call 2026-09-10 (14:00 UTC)
 
 The recording of this meeting failed, so here are some notes from this call:
