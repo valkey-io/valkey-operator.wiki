@@ -3,6 +3,81 @@ We typically have a weekly meeting every Thursday at 14:00 UTC.
 
 ## Past meetings
 
+### Tech call 2026-09-24 (14:00 UTC)
+
+- Valkey Helm: Sentinel support
+  - The Sentinel PR was tested by Silvio, then reviewed and merged during the call
+    - Large change: roughly 3,000 lines, about 1,000 of them unit tests, plus README, values and schema changes. It was AI-assisted
+    - Concern raised about reviewing very large AI-generated PRs, and whether a single feature like this should be split into individual PRs or GitHub stacked PRs
+    - Silvio will mark Sentinel as experimental in the README so people know it is meant for testing
+  - Design: two StatefulSets, one for replicated Valkey and one for Sentinel (Joe's suggestion)
+    - The Sentinel count stays independent of the number of Valkey replicas, avoiding one Sentinel sidecar per pod on large deployments
+    - Use an odd number of Sentinels for quorum, 3 or 5
+  - Follow-up: test Sentinel end to end and remove leftover values that are no longer used
+- Valkey Helm: [#231](https://github.com/valkey-io/valkey-helm/pull/231) (align the operator ServiceMonitor with secure metrics)
+  - Dan has addressed Joe's nitpicks and it is ready to merge
+  - Dan asked specifically for Joe's review. Joe had not seen it as notifications are not set up for the valkey-helm repo, and will take a look
+  - Ishan will re-test over the weekend
+- Kubernetes version support for the Helm chart (open issue)
+  - Ishan looked at how the Strimzi chart documents which Kubernetes versions its operator is tested against
+  - Silvio:
+    - Fine to add a chart check that blocks unsupported versions, but keep the hard cutoff and the documented support separate
+    - Enforce 1.28 as the minimum only because Sentinel needs pod index and there is no workaround. Do not raise the cutoff unless a feature requires it
+    - Document 1.31 and above as supported. For issues on older versions the answer is to upgrade and retest
+  - Kyle: align with the cloud providers' end-of-life and extended-support windows (EKS, GKE, AKS) and do not support versions upstream has already retired
+  - Testing today: Ishan tests on 1.35 and 1.36 (1.37 in a week or two). Joe tests mostly on kind and has not yet exercised real cloud clusters, where differences such as persistent volumes would show up
+  - Kyle and Bjorn: the support matrix and where it is tested must be clear at a glance
+  - Bjorn: the upper bound also depends on the Kubernetes versions supported by kubebuilder and the libraries built into the operator. Ishan will research and add this to the issue
+- Valkey Operator releases
+  - valkey-resources chart 0.2 was released
+  - Five operator PRs were merged since last week
+  - v0.7 is targeted for this week (Joe will try tomorrow, otherwise early next week). It includes a TLS feature a user asked for that is already merged
+  - v0.8 is planned for the week of 19 October, as ValkeyConf falls in between
+  - [#442](https://github.com/valkey-io/valkey-operator/pull/442) is merged. [#427](https://github.com/valkey-io/valkey-operator/pull/427) (Bjorn) now has merge conflicts and needs a rebase
+  - Bjorn would like to fix a problem introduced in this release cycle before tagging: chaos testing shows failures when scaling down replicas ([#452](https://github.com/valkey-io/valkey-operator/issues/452))
+  - Joe has gone through the ready-for-review list and left comments, so most are back with their authors. Many recent PRs and issues are bug fixes, which is a good sign
+  - Joe noticed 5 or 6 open issues about configuration and versioning. He wants to work out what they are collectively raising and whether a wider strategy is needed instead of fragmented issues
+  - [#448](https://github.com/valkey-io/valkey-operator/issues/448) (Deepak): the ValkeyCluster persistence spec has no tests for its CEL validation rules. Labelled bug, not blocking the release. Contributors looking for work can filter on the bug label
+- Valkey client management (Joe)
+  - PR expected tomorrow. Not for 0.7, most likely 0.8
+  - The codebase currently duplicates connection setup. The proposal is a shared pool so features borrow clients and connections that are already established
+  - Builds on the `status.role` polling (every 5 seconds per instance). With pooled connections the interval could drop to around 2 seconds
+  - Bjorn: the pool can also be used for health checks and pings. Memory impact needs to be measured with his smoke test, as buffers are allocated per shard
+  - Kyle: Valkey 9.2 adds priority for administrative connections ([valkey#4005](https://github.com/valkey-io/valkey/pull/4005)). The operator's admin clients should use it to avoid connection exhaustion. This needs documentation rather than operator code changes, and is not a must-have as the operator does not support 9.2 yet
+  - Joe: in Kubernetes the prioritisation is by IP, and pod IPs come from one shared pool, so this needs thought. Sidecars connect over localhost, so prioritising 127.0.0.1 could keep metrics scraping working when Valkey is overloaded
+  - Deepak: other databases use a separate port for admin and control plane connections. Kyle: discussed many times in Valkey core, with several partial efforts (including an HTTP admin interface). This may be the first step towards separating concerns
+- ACL roles and ACL design (Joe raised a discussion, screen shared)
+  - Valkey 9.2 adds ACL roles: named sets of permissions assigned to users, similar to IAM roles. This is a server side feature and is transparent to clients
+  - Proposal 1: group ACL configuration under `spec.acl` (`spec.acl.users`, `spec.acl.roles`), with users referencing roles
+    - Moving `spec.users` is a breaking change. Deprecate the old field and support both for a brief period
+    - This should be done first, ideally before 1.0. Everything after it is additive
+    - It unblocks [#413](https://github.com/valkey-io/valkey-operator/issues/413) (ACLs managed by an external system, for example Vault using ACL SETUSER and DELUSER), which an external contributor wants to implement
+  - Proposal 2: a separate, lightweight ACL CRD (for example "Team A") that many Valkey resources (ValkeyCluster, Valkey, ValkeySentinel) can reference, so users and roles are defined once instead of copied across clusters
+    - The controller only builds a Secret or ConfigMap holding the ACL file, and consumers mount it. Comparable to the Prometheus Operator ServiceMonitor and PodMonitor CRDs, which are configuration only and deploy no workloads
+    - Ishan supports it: one place for admins to manage and fewer chances for typos
+    - Deepak asked whether this justifies a controller compared with other ideas, such as a cluster class that groups several Valkey clusters. Joe: it is lightweight and not a high priority now. The aim is to share the vision, agree on the design and leave it in the backlog. Priority for 1.0 is feature readiness
+  - Role updates: Kyle read the core PR, which states there is no propagation cost, so updating a role appears to apply to all users with that role automatically. He will verify. The operator still regenerates the ACL file and loads it when it changes
+  - An external contributor added an ACL digest command to Valkey (already merged for 9.2). The operator can use it to compare the live ACL hash with the desired one, replacing the current workaround of a disabled user whose password is the hash
+  - Deepak asked whether older clients such as Jedis and Lettuce are affected. The shared understanding is no, since it is transparent to clients. Only the operator's own Go client needs updating if it calls new role commands. Kyle will double check
+- Noisy neighbours and multi-tenancy
+  - Ishan asked whether core is considering per-database resource requests and limits
+  - Kyle: discussed a lot and very hard to solve without dedicated resources. Incremental steps (numbered databases, ACL roles, ACLs per database) set the groundwork, but it is not on the roadmap
+  - Ishan: named databases, rather than numbered ones, matter more to admins right now. To discuss on the next call
+- Operator 1.0 planning
+  - Operator GA is still on the horizon of Q1 2027 while Valkey ships a release roughly every 6 months. Kyle: no need to chase the latest Valkey release, just define what the operator supports and when
+  - Ishan: agree the feature set for 1.0 rather than a release date
+  - Joe: current work is mostly bug fixes and stability, plus forward-looking design decisions such as the ACL work. People should keep raising discussions and issues for new features
+  - Feature freeze options, no decision yet:
+    - Joe: freeze after the first week of January, then about 4 weeks of testing and documentation, releasing at the start of February
+    - Kyle: freeze as early as 1 December, deferring to the maintainers on how much testing time is needed
+    - The holiday season (Diwali, Black Friday, Christmas) will reduce availability
+  - Joe will revisit the 1.0 roadmap board (not formally created yet), ideally before the operator is presented at ValkeyConf
+- Community and process
+  - The weekly agenda will keep being posted in the Valkey K8s Operator Slack channel
+  - Deepak has been selected for GopherCon India (Hyderabad, late November).
+  - No new contributors joined the call. Sagar is organising an MLH hackathon next month that could bring in Valkey contributors, and will share it in the contributors channel
+
+
 ### Tech call 2026-09-17 (14:00 UTC)
 
 - Meeting notes for 2026-09-10 are missing (recording/transcript not available). Bjorn will add his notes to the wiki.
