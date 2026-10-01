@@ -2,14 +2,14 @@ This page lists the priorities for valkey-operator and what comes after 1.0. The
 
 To tell us what matters to you, react with 👍 on the issue, or open a [Discussion](https://github.com/valkey-io/valkey-operator/discussions) if there is no issue yet.
 
-_Last updated: DRAFT for the weekly meeting, proposed by @jdheyburn._
+_Last updated: 2026-10-01 by @jdheyburn._
 
 ## 1.0 (GA)
 
 | Milestone | Date |
 |---|---|
 | Feature freeze | 1 December 2026 |
-| GA | week of 11 January 2027 |
+| GA | week of 11 January 2027 (tentative) |
 
 1.0 covers `ValkeyCluster` only. `Valkey`, `ValkeySentinel` and `ValkeyCell` follow after 1.0.
 
