@@ -3,6 +3,103 @@ We typically have a weekly meeting every Thursday at 14:00 UTC.
 
 ## Past meetings
 
+### Tech call 2026-10-01 (14:00 UTC)
+
+#### Valkey Operator: 1.0 roadmap (Joe)
+
+- 1.0 GA will not land for ValkeyConf due to capacity; it has been pushed back.
+- Provisional timeline (not set in stone, revisit in ~2 weeks):
+  * Until 1st December: normal feature development continues.
+  * 1st December: feature freeze and RC1. No PRs adding new functionality; iterate on RCs and bug fixes only.
+  * GA target: second week of January 2027 (loose, could move to the 18th).
+- GA blockers are tracked in the Valkey Operator 1.0 project, filtered by the `GA` label = blocker:
+  * Bug fixes and data safety (never lose acknowledged writes).
+  * Move `spec.users` to `spec.acl.users`.
+  * Production readiness documentation for the default user (part of the ACL strategy epic).
+  * Promote the CRD from alpha to beta. CRD linting (#476) assigned to Ishan, since any breaking API changes must happen now.
+  * Documentation on moving to 1.0 / migrating from alpha to beta.
+  * Versioning policy: supported Valkey and Kubernetes versions.
+- `ValkeyNode` stays on alpha: it is an internal CRD that users should not manage directly, and it will keep changing as `Valkey`, `ValkeySentinel` and `ValkeyCell` are added.
+- Merge if ready, but not blocking 1.0:
+  * TLS beyond the basic scenarios (e.g. split TLS), unmanaged ACL users (e.g. from Vault).
+  * Client refactoring (Joe, in draft), automatic failback to restore the desired scheduling topology, live config enhancements so adding a live config does not roll all pods, observability.
+  * Example network policies, CI fix for the minimum Kubernetes version.
+- valkey-resources values API: scoping work starts after RC1 (1st December), with issues created for contributors.
+
+#### Valkey version support
+
+- Operator supports Valkey 9.0+ only, because atomic slot migration (ASM) is the only slot migration method implemented.
+- Supporting pre-9.0 (legacy slot migration) is open to contributions but not planned.
+- TLS certificate live reload (Valkey 9.1) is handled via the existing version gating logic.
+
+#### Modules
+
+- Valkey Search disables ASM (secondary indexes must be updated while keys move). Bloom, LDAP and JSON work per key and should be fine. Legacy or custom modules may also block ASM.
+- Decision:
+  * Valkey 9.0 with ASM is a hard requirement for the operator.
+  * Keep the module workaround docs, heavily caveated, and document the ASM incompatibility as a known limitation.
+  * First-class module support comes after 1.0, prioritised by user demand. Leaving it open may also draw contributions from the AWS/Google folks working on Search.
+- Kyle to confirm the exact mechanism by which modules block ASM.
+
+#### Config handling: per-node ConfigMaps vs init container
+
+- Today one shared ConfigMap is used across all nodes. A version-gated config can get reloaded into a Valkey version that does not support it. Same issue on downgrade (Bjorn).
+- Options discussed:
+  * Per-node ConfigMap tied to the node's Valkey image.
+  * Init container that detects the Valkey version and strips unsupported configs (also a future-proof shim so the cluster can self-heal without the operator).
+- Decision: first address the underlying problem of config handling on version mismatch/rollback, then decide on the implementation.
+- Known limitation for 1.0: an invalid config (typo, non-existent key) leaves pods in CrashLoopBackOff. Users should test configs in non-production first. Pre-flight validation could come in 1.1/1.2.
+  * A new config info command in Valkey core could help here; Kyle to check whether it is in 9.2.
+
+#### Testing and security
+
+- CVE/vulnerability work: Ishan has capacity in October and will start now rather than after 1st December (limited availability in November).
+- Testing during the freeze:
+  * Automated, agent-driven testing that repeatedly spins up kind/local/cloud test clusters, reusing Bjorn's chaos testing.
+  * Joe to share the agent setup he uses for operator PR reviews; Ishan is building a Helm PR-review agent that spins up kind clusters.
+- Large-scale testing:
+  * Roberto to request AWS hardware (EKS, bare-metal class instances) for functional testing first, performance later; also ask Google for GKE access.
+  * Goal: a large EKS cluster running many Valkey clusters with spot and chaos testing, to check how many large clusters the operator can manage without being OOM-killed. Run per minor release.
+
+#### RCs and release timing
+
+- Roberto suggested pushing GA to announce at FOSDEM (end of January, Brussels) for LF marketing support.
+- Kyle: think in RCs, not GA. Keep cutting RCs and make GA a retag of the final RC, rather than holding releases to hit an event.
+- Concern about holiday testing capacity: many orgs have production code freezes (e.g. 24 Nov to 4 Jan), so RC testing will mostly be in non-prod environments. RCs are not for production.
+- Number of RCs: as many as needed.
+- KubeCon EU (Barcelona, March) is too late for the launch, but a good opportunity for an operator talk.
+- Joe and Bjorn will present a condensed roadmap at their ValkeyConf talk on Monday.
+
+#### valkey-helm
+
+- Silvio (via chat):
+  * #234 introduced a regression on standalone; issue is open and Silvio is fixing it.
+  * #235 is ready to merge.
+  * Breaking changes before GA will be posted in the channel for feedback: align values naming (Deployment vs StatefulSet/Sentinel use different storage keys) and add missing storage persistence options. Last chance for breaking changes.
+- Release plan:
+  * RC to be cut by Ishan and Silvio today or over the weekend; Kyle to share it at ValkeyConf.
+  * GA (standalone + Sentinel) by mid-October, start of November at the latest.
+- Documentation:
+  * The current page (https://valkey.io/valkey-helm/) only covers installation, not each `values.yaml` option.
+  * Open an issue in valkey-doc for a Helm documentation topic and agree on a minimum viable version. Docs define the public API under semver.
+  * North star examples: prometheus-community/helm-charts and the Argo CD charts.
+  * Launch with a blog post (point in time) plus evergreen documentation.
+- Chart rollout:
+  * valkey-helm (standalone/Sentinel) first.
+  * Operator Helm chart RC/GA alongside the operator RC/GA.
+  * valkey-resources work ramps up after the operator RC, aiming to follow 3 to 4 weeks later.
+- Versioning: the three charts are versioned independently.
+  * valkey-helm minor versions track Valkey releases (e.g. Valkey 9.2 → chart v1.1). A breaking chart change bumps the major version regardless of Valkey's version, with a compatibility matrix published.
+  * Operator Helm chart tracks the operator version.
+  * Kyle agreed, as long as chart majors are not tied to Valkey majors.
+
+#### ValkeyConf / Contributor Summit
+
+- Contributor Summit (Tuesday) will be livestreamed; Roberto to share the link.
+- Add Helm and Operator topics to the unconference thread on the Valkey Slack (e.g. ~15 min for Helm, ~15 to 20 min for the Operator). Ishan to join remotely.
+- Next week's call overlaps with ValkeyConf: run it as office hours with whoever is available (Ishan, Silvio, Deepak), or skip.
+
+
 ### Tech call 2026-09-24 (14:00 UTC)
 
 - Valkey Helm: Sentinel support
