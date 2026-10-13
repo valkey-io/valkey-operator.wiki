@@ -2,7 +2,7 @@ This page lists the priorities for valkey-operator and what comes after 1.0. The
 
 To tell us what matters to you, react with 👍 on the issue, or open a [Discussion](https://github.com/valkey-io/valkey-operator/discussions) if there is no issue yet.
 
-_Last updated: 2026-10-01 by @jdheyburn._
+_Last updated: 2026-10-13 by @jdheyburn._
 
 ## 1.0 (GA)
 
@@ -42,6 +42,10 @@ API and versioning:
 - `ValkeyNode` stays `v1alpha1`. It is internal, and it stays alpha until the remaining CRDs (`Valkey`, `ValkeySentinel`, `ValkeyCell`) are scoped.
 - A support matrix and versioning policy for Valkey and Kubernetes versions ([#375](https://github.com/valkey-io/valkey-operator/issues/375)).
 
+Pod template:
+
+- A no-op init container on every Valkey pod, with its script in the ConfigMap ([#526](https://github.com/valkey-io/valkey-operator/issues/526)). Adding it changes the pod template and rolls every cluster once. Shipping it before GA means later jobs (per-node config at boot, config validation for [#430](https://github.com/valkey-io/valkey-operator/issues/430), Sentinel primary discovery) arrive as script changes that do not roll pods.
+
 ### Also in 1.0
 
 - Centralised Valkey client creation ([#266](https://github.com/valkey-io/valkey-operator/issues/266)): the `ClientProvider` stack ([#455](https://github.com/valkey-io/valkey-operator/issues/455), [#456](https://github.com/valkey-io/valkey-operator/issues/456), [#457](https://github.com/valkey-io/valkey-operator/issues/457)) and a pool of long-lived clients ([#470](https://github.com/valkey-io/valkey-operator/issues/470), [#469](https://github.com/valkey-io/valkey-operator/issues/469)).
@@ -67,7 +71,7 @@ These are welcome before the freeze but do not hold GA.
 - A narrower `CONFIG SET` grant for the operator's own user ([#335](https://github.com/valkey-io/valkey-operator/issues/335)).
 - Valkey 9.1 database-level ACL permissions ([#262](https://github.com/valkey-io/valkey-operator/issues/262)).
 - A 2s role poll once the client pool is in (issue to be opened).
-- Per-node ConfigMaps ([#404](https://github.com/valkey-io/valkey-operator/issues/404)), and an init container for per-node config at boot (issue to be opened).
+- Per-node ConfigMaps ([#404](https://github.com/valkey-io/valkey-operator/issues/404)).
 - Overridable default images ([#417](https://github.com/valkey-io/valkey-operator/issues/417)) and the operator's default scope and resources ([#407](https://github.com/valkey-io/valkey-operator/issues/407)), both waiting on their authors.
 - CI and contributor experience: faster CI ([#371](https://github.com/valkey-io/valkey-operator/issues/371), [#373](https://github.com/valkey-io/valkey-operator/issues/373)), a merge queue ([#353](https://github.com/valkey-io/valkey-operator/issues/353)), and a simpler `Reconcile` ([#185](https://github.com/valkey-io/valkey-operator/issues/185)).
 
