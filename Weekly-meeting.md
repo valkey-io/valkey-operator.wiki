@@ -3,6 +3,82 @@ We typically have a weekly meeting every Thursday at 14:00 UTC.
 
 ## Past meetings
 
+### Tech call 2026-10-15 (14:00 UTC)
+  
+- Transcripts are not generated when Kyle does not join the call. Zoom reports that transcript requests could not be sent because the host has not joined, even though Kyle created the meeting. The host is technically LFX.
+- Ishan noticed the pattern over the last few weeks: no transcript on the calls Kyle missed. The minutes are generated from the transcript, so this directly affects them.
+- Kyle checked the LFX control center: the AI summary only shows a summary from 13 August, around when the call time was changed. Not resolved on the call, to be figured out offline.
+#### valkey-helm: RC1 and 1.0 plan (Silvio)
+ 
+- RC1 is almost ready.
+  - Silvio is merging the breaking changes today, as no further comments came in. Two more commits go out today, then Greptile reviews them before they are merged.
+  - One contributor wants to rebase a couple of their changes on top of the breaking changes merge. RC1 goes out as soon as those are in.
+  - Target: RC1 on Saturday or early next week. If there are no complaints or new requests, 1.0 GA by the end of the week after the RC. Another RC can follow if needed.
+- Testing
+  - Rushabh is helping test the RC PRs and find issues. Ishan has limited time right now, vouches for Rushabh and asked whether more testers are needed.
+  - Silvio has tested a lot and also used Claude to run a bunch of scenarios. It has been rock solid so far, so he considers the testing good enough.
+  - Once the RC is out, ask the community to test it against their own use cases. With no feedback, release 1.0. Most issues will probably surface after release and get fixed as they come.
+- Sentinel startup time
+  - The Sentinel startup scripts work and were tested extensively, but they are complex (marker files that get touched, configs that change during boot) and Silvio thinks startup is delayed because of it.
+  - Silvio wants Joe's help after the release to simplify startup, in particular to understand how Sentinel works out which nodes are online during boot.
+  - Joe: some startup time is expected when replicas sit in one StatefulSet and progress waits for all of them to be healthy. The Sentinels need to come up, discover the current primary, then tell the replicas one by one to replicate. He has not looked at the script yet.
+  - Silvio to post a summary of how the startup script works on Slack. Joe will set a reminder to look at it.
+- Blog post
+  - Silvio will draft a blog post for the Helm release. Order of work: RC first, then docs, then the blog post. Silvio is happy to start planning on Slack.
+#### valkey-helm documentation
+ 
+- Follow-up from the Contributor Summit: the valkey.io/valkey-helm page should be deprecated and the documentation moved into the Valkey docs.
+  - Today the page is a stub covering installation only (Valkey standalone, the operator and the managed cluster chart). It says nothing about features or what each option does.
+- Kyle: documentation is being decentralised. Rather than one central docs repo, each repo gets a docs folder that the website build picks up. The website may still hold some metadata, and the details are in flux. Dragos on Kyle's team is leading the transition. Kyle suggests a docs folder with a markdown file in the Helm repo.
+- Joe: that page appears to be used by Helm for adding the repo, so any change must keep the `helm repo add` instructions valid. Kyle thinks there is GitHub Pages metadata that Helm uses, and Joe believes so too (not verified yet).
+- Kyle's concern: anyone in the Valkey GitHub org can create these GitHub Pages and there is no conflict resolution, so what gets published depends on build timing. This should be centralised, and the piece Helm consumes (not fully understood yet) should be separated from the actual documentation.
+- Silvio: probably one set of documentation for all the Helm charts, linking out to each specific chart.
+- Action: Ishan to create an issue on the website repo and one on the Helm repo, link the two, and then investigate how to address it as a project.
+#### Valkey Operator: 1.0 blockers and releases (Joe)
+ 
+- Focus is clearing the 1.0 blockers.
+  - The client provider refactor is progressing and should be fully deployed by the end of the week. It reduces CPU and memory use in the operator and centralises client configuration.
+  - Joe raised a PR adding a no-op init container, so adding an init container later does not roll pods. It has review comments and Joe will get back to them.
+  - Review priority: PRs that fix bugs first, new features when time allows. Joe asked for help reviewing, and to ping him on anything that is burning.
+- Operator 0.8 is targeted for next week, with the client provider refactor and the bug fixes that land before then.
+- Per-database ACL permissions would be good to land before 1.0, since ACLs are being refactored anyway, but it is not the highest priority.
+- TLS and external access
+  - Joe is not up to date on TLS. The plan is to ship TLS and external access in whatever state they are in at 1.0, possibly described as limited TLS and external access features. He asked others to join those discussions.
+  - Joe scoped out the TLS API design and it is approved, but the components are not built yet. Bjorn: a PR is almost finished but has been hanging for a while.
+  - Daan has a higher need for mTLS, but neither mTLS nor external access is meant for GA. As long as basic TLS is part of GA it is fine. Take the rest async.
+- CRD migration to beta
+  - No issues exist yet. It has only been discussed, with the intention of moving the CRD to beta. Joe would appreciate an extra pair of hands.
+  - Daan is back after a few weeks away. He will focus on the open bugs first, then raise the CRD migration issue.
+- Client refactor and open PRs
+  - Deepak asked whether the client refactor will cause merge conflicts on open PRs. Joe: possible, one contributor already tried a rebase midway through the related merges. Once they are all merged, Joe will announce on Slack that client creation was refactored and PRs should rebase on main.
+  - Deepak: merge it as soon as possible, since many PRs depend on it, including his Valkey CR work. Joe: the Valkey CRD work may be affected while everything is consolidated before 1.0.
+  - Deepak raised a PR earlier that day to start removing coupling in the codebase. Joe: decoupling is a priority, so that after 1.0 is cut (possibly from a branch) work on the Valkey controller can start.
+  - Deepak's PR currently mixes the general refactor with the Valkey controller. He will raise the general refactor as a separate PR. Joe: fine if it removes coupling or abstracts away cluster specifics, he will review when there is time.
+- Tracking post-1.0 work
+  - Kyle: no scope expansion before 1.0, but features marked as fast follow need to be clearly tracked. Joe: they are in his head for now, which does not scale. Agreed to create a board for 1.1.
+  - Kyle takes the action to sort items onto a board based on this feedback and the summaries, and will need collaboration from Joe to get it right.
+#### Alerting and production readiness
+ 
+- Daan asked whether there is guidance or ready-made alerting for running Valkey with the operator.
+- Joe: a production readiness guide is planned. The quickstart cluster is seven lines, but production will want topology spreads, probably persistence and more, so the guide will recommend a well architected config.
+  - Still pending: the metrics and status conditions to watch and alert on. Joe would include this under production readiness.
+- Daan: not necessarily needed for GA. Something like excessive failovers (a failover storm) or high memory usage would be nice, but an advisory first is fine, with examples reviewed later. He does not want to push alerts onto people.
+  - Alert on symptoms, not causes: if Valkey starts failing, the application should alert. Long term the operator alerts may be enough without alerting on the clusters themselves.
+  - Joe: that is the idea, alert on metrics emitted by the operator and on status conditions on the resources. Status should also be output as metrics (Daan believes he implemented this already).
+- Scope split (Deepak and Daan)
+  - Operator alerts cover operator errors and reconcile times (for example P99), not the state of the Valkey resources.
+  - A cluster stuck in provisioning is a valkey-resources chart concern. The resources chart deploys the cluster and would carry alerts produced by the cluster. The operator chart carries only operator metrics.
+- Chaos and performance testing
+  - Joe wants as much perf testing as possible. Chaos Mesh was suggested to him as a tool for benchmarking the different failure conditions.
+  - Joe hopes to spend more time on this in December, trying to break things and causing failover storms to see how the operator handles them.
+- Action: Daan to post his thoughts in Slack first (audit trail, feedback), then turn them into a GitHub issue. Low on his list.
+#### Adoption and awareness
+ 
+- Ishan spoke with Roberto, who met someone from the EKS team offering to help with the operator and the Helm chart. No update yet. The EKS team did not know the project existed. Ishan: only people who make it to this call know the state of the project.
+- At ValkeyConf only a small number of attendees said they run Valkey on Kubernetes (Joe: countable on one hand).
+  - Kyle (his guess): the number who want to use it is much higher than the number using it today, because the work here is not yet active. Bjorn: many are waiting for 1.0.
+  - Joe: the ValkeyConf room was roughly 50/50 service providers and users. A Valkey focused talk at KubeCon would likely get many more hands raised. What people need is a good way of doing it.
+
 ### Tech call 2026-10-01 (14:00 UTC)
 
 #### Valkey Operator: 1.0 roadmap (Joe)
