@@ -3,6 +3,113 @@ We typically have a weekly meeting every Thursday at 14:00 UTC.
 
 ## Past meetings
 
+### Tech call 2026-10-22 (14:00 UTC)
+
+#### valkey-helm: release candidate and GA timeline
+
+- RC1 for the standalone and Sentinel chart has not been cut yet. A few more PRs came in yesterday and Silvio expects to wrap them up tomorrow.
+  
+  - RC1 targeted for Friday 23 October or Monday 26 October.
+- Silvio floated a 1.0 the week after RC1 if nobody reports issues. Kyle and Ishan: RCs should bake for at least 2 weeks, so GA follows two weeks after RC1.
+- Next week's call will review any feedback on the RC.
+- Kyle to tell anyone known to be using the chart that the standalone and Sentinel RCs are available to test. These are the real users, so their feedback matters most.
+- Early adopters:
+  
+  - Kyle knows of companies running it in dev environments but cannot disclose them.
+  - Mads's team is believed to be running it in test, but not in production.
+- No other major Helm topics this week. Silvio is working through a number of open PRs.
+
+#### valkey-helm: documentation ([[#286](https://github.com/valkey-io/valkey-helm/issues/286)](https://github.com/valkey-io/valkey-helm/issues/286))
+
+- Ishan asked whether Dragos is working on the docs. Dragos was out today, Kyle will double-check with him. Ishan has had limited capacity recently and will pick docs back up.
+- Rushabh presented #286, a proposal to improve the chart README and docs, based on a review of other well-maintained charts such as Argo CD:
+  
+  - The current README has no basic Helm install commands, no versioning badges and no Artifact Hub information, so a newcomer cannot get started from the README alone.
+  - There is no contributing guide for the chart.
+  - Proposal: a top-level README with a basic install, generated values tables and the different installation types, followed by contribution docs. The first PR covers the top-level README.
+- Silvio supports the direction:
+  
+  - He maintains the charts and uses helm-docs to generate the values tables so they stay maintainable.
+  - The README is already very long, largely because many incoming PRs are AI-assisted. It needs to be streamlined.
+  - Start with the first PR and break the rest down from there.
+  - A README listing all values is standard. Install guides, caveats and architecture can live in the repo, on the website, or both.
+- Kyle: Valkey documentation is being federated to the relevant repos. The markdown files will live in the valkey-helm repo and be rendered on valkey.io.
+  
+  - Keep the README to the bare minimum to avoid duplication and drift: how to get started, plus what only a GitHub README should carry (the contribution model and project process such as this meeting).
+  - User documentation belongs in the markdown files that render on valkey.io. The README links there for deeper docs.
+- Ishan: this matches the Contributor Summit conclusion that documentation lives where the code lives. All three Helm charts get their own docs.
+
+#### valkey-helm: GA blog post and communication
+
+- Sequence agreed: update the README first, then publish the blog post.
+- Purpose of the blog post:
+  
+  - Announce that the chart exists and give a short getting-started slice (it is fine for this to be replicated in the README).
+  - Call to action at the end linking to specific README sections: try the chart, and how to contribute.
+  - Thank the contributors (Kyle named Ishan, mk-raven, Silvio and everyone else who contributed).
+  - Cover what comes next and how subsequent releases are tracked.
+- Kyle: be careful about leaning on the operator in the post. Operator GA is still about 4 months away. Mention that the team works closely with the operator team, but do not go deep, so nobody delays adopting the Helm chart while waiting for the operator. Silvio: still make the distinction clear between when to use the Helm chart and when to use the operator.
+- Edith created an issue for the Helm GA blog on the [[valkey-io.github.io](https://github.com/valkey-io/valkey-io.github.io/issues)](https://github.com/valkey-io/valkey-io.github.io/issues) repo. Silvio and Edith will work on the blog in the meantime.
+- Rushabh suggested a follow-up series after the announcement: installation, then upgrade and migration and breaking changes, with canonical backlinks, plus community use cases.
+  
+  - Kyle: the upgrade post fits best with the next release (for example the 1.1 announcement includes how to upgrade from 0.x to 1.0).
+  - Further blog ideas: open an issue on the valkey-io.github.io repo with the `blog` label so it can be tracked.
+- Kyle will get the launch slotted into the Linux Foundation managed Valkey social media. A video is finished and waiting to be released.
+
+#### Artifact Hub
+
+- Rushabh noticed the Valkey Helm chart on Artifact Hub is published under mk-raven's personal user, not under a Valkey org.
+- Silvio: the chart was imported into the Valkey org, but there is no official Valkey user on Artifact Hub yet. One chart needs to be marked official, and more than one person needs to be able to manage it.
+- Kyle: the Linux Foundation manages a shared username and password vault. A Valkey user will be created on Artifact Hub, credentials stored in the vault, and access given to the maintainers. Kyle takes the action.
+- Ishan: project knowledge is fragmented because both projects were inactive from roughly February to June and have picked up again since July. Everything needs to be patched up before GA.
+
+#### Valkey Operator: v0.8.0
+
+- A bug was blocking the v0.8.0 release. Joe raised a fix PR and it was approved just before the call.
+- Goal is to release today or tomorrow. Joe is running AI agent reviews over the commits and PRs merged this cycle to catch problems before tagging (relayed by Bjorn).
+
+#### Valkey Operator: open PRs and issues
+
+- Daan is helping review PRs and fix bugs. He asked Bjorn to look at [[#537](https://github.com/valkey-io/valkey-operator/pull/537)](https://github.com/valkey-io/valkey-operator/pull/537) (a crashed primary coming back up with an empty data directory).
+- Bjorn is running chaos testing and found that failure as one of the problems.
+  
+  - Related concern: without AOF enabled, waiting for a crashed primary to restart can lose more data than failing over to a replica. Bjorn may open an issue for discussion.
+- Daan: happy to be pinged for a second pair of eyes on any issue.
+
+#### Valkey Operator: naming of `spec.replicas` ([[discussion #241](https://github.com/valkey-io/valkey-operator/discussions/241)](https://github.com/valkey-io/valkey-operator/discussions/241))
+
+- Question: should `spec.replicas` be renamed (for example to a Valkey-specific name), and to what?
+- Background:
+  
+  - Bjorn recalled an earlier discussion where Roberto wanted more Valkey-specific naming.
+  - Ishan recalled Madeline saying the project should follow Kubernetes-native naming where possible.
+  - In Kubernetes `replicas` means the total number of pods, whereas here it means replicas per shard, which is the source of confusion.
+- Replication factor was considered and rejected. Daan: it overlaps with Kafka, where a replication factor of 1 means a single copy, whereas one replica in Valkey means two copies.
+- Preferred option: a replicas-per-shard name. Ishan and Daan both favour it, because it removes the ambiguity entirely.
+  
+  - 0 means a primary only (1 pod), 1 means a primary and one replica (2 pods), 2 means 3 pods, and so on.
+- Decision (initial): go with replicas per shard. Bjorn will post the decision on the discussion thread so it is recorded, and anyone who objects can do so there. Joe was not on the call.
+
+#### Shard terminology
+
+- Kyle asked for care with the word shard. In Valkey a shard is a collection of nodes that serve the same set of slots and replicate from each other. Ishan's description (one primary plus 0 to N replicas) matches how the operator uses it.
+- If the operator ever deviates from the Valkey or the Kubernetes definition of a term, it must be explicit about it, both in code and in documentation.
+- No need to take this to the TSC. Kyle will add the quote of the shard definition to the discussion.
+- The 27 August naming notes cover primary and replica as the preferred terms, but do not address the word shard.
+
+#### Distribution support and testing matrix
+
+- Bjorn asked whether anyone runs the operator on OpenShift. Kyle has not heard of anyone, will follow up with a contact, and knows of one team planning operator and Kubernetes work on OpenShift early next year.
+- Bjorn: OpenShift may use a different networking layer, which could affect the operator. Some Ericsson teams use OpenShift and report differences. Worth testing at least once.
+- Kyle: as soon as the operator is released, expect questions on OpenShift, EKS, GKE and other distributions. There is no defined testing matrix today.
+- Ishan understood from Roberto that EKS and GKE contacts would join this call to help with testing. Roberto reported that an EKS contact at ValkeyConf was not aware of the Helm chart or operator work. Nothing is confirmed. Kyle did not see the EKS team at ValkeyConf, but Roberto may have had separate conversations.
+- Parked for now. Anyone who needs OpenShift support can raise an issue.
+
+#### Project health (context from Kyle)
+
+- A Linux Foundation presentation showed Valkey engagement (views, reads, followers) is well above average for LF projects.
+- Share of voice between the two projects is now about 33% Valkey and 66% Redis, up from about 5% a year ago.
+
 ### Tech call 2026-10-15 (14:00 UTC)
   
 - Transcripts are not generated when Kyle does not join the call. Zoom reports that transcript requests could not be sent because the host has not joined, even though Kyle created the meeting. The host is technically LFX.
