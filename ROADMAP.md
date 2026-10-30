@@ -1,8 +1,8 @@
-This page lists the priorities for valkey-operator and what comes after 1.0. The maintainers agree it at the [weekly meeting](https://github.com/valkey-io/valkey-operator/wiki/Weekly-meeting). Per-issue status lives on the [valkey-operator 1.0 project](https://github.com/orgs/valkey-io/projects/78), where the `GA` field marks each issue as `Blocker`, `Should` or `Known limitation`.
+This page lists the priorities for valkey-operator and what comes after 1.0. The maintainers agree it at the [weekly meeting](https://github.com/valkey-io/valkey-operator/wiki/Weekly-meeting). Per-issue status lives on the [valkey-operator 1.0 board](https://github.com/orgs/valkey-io/projects/78/views/1?filterQuery=is%3Aopen), where the `GA` field marks each issue as `Blocker`, `Should` or `Known limitation`.
 
 To tell us what matters to you, react with 👍 on the issue, or open a [Discussion](https://github.com/valkey-io/valkey-operator/discussions) if there is no issue yet.
 
-_Last updated: 2026-10-13 by @jdheyburn._
+_Last updated: 2026-10-30 by @jdheyburn._
 
 ## 1.0 (GA)
 
@@ -19,18 +19,7 @@ _Last updated: 2026-10-13 by @jdheyburn._
 
 A known bug blocks 1.0 if it can lose acknowledged writes, or leave the cluster stuck until someone intervenes by hand. A blocker that needs a design decision we cannot finish before the freeze may ship as a documented known limitation instead.
 
-Bugs:
-
-| Issue | Problem |
-|---|---|
-| [#459](https://github.com/valkey-io/valkey-operator/issues/459) | Replica scale-down deletes a primary's ValkeyNode without failing it over first |
-| [#462](https://github.com/valkey-io/valkey-operator/issues/462) | Only one shard recovers when several primaries are lost at once (fix in [#477](https://github.com/valkey-io/valkey-operator/issues/477)) |
-| [#445](https://github.com/valkey-io/valkey-operator/issues/445) | Reverting a scale-in right after the drain leaves an empty shard the operator never recovers |
-| [#444](https://github.com/valkey-io/valkey-operator/issues/444) | Asynchronous slot migration failures are retried silently and never surfaced |
-| [#461](https://github.com/valkey-io/valkey-operator/issues/461) | A superseded pod is probed at a stale PodIP that is never refreshed |
-| [#403](https://github.com/valkey-io/valkey-operator/issues/403) | A ValkeyNode with unparseable topology labels wedges the cluster (fix in [#426](https://github.com/valkey-io/valkey-operator/issues/426)) |
-| [#256](https://github.com/valkey-io/valkey-operator/issues/256) | Quorum loss with persistence gets stuck when a pod cannot come back |
-| [#267](https://github.com/valkey-io/valkey-operator/issues/267) | A primary's roll waits with no status signal while its shard has no synced replica (fix in [#483](https://github.com/valkey-io/valkey-operator/issues/483)) |
+Bugs: the open blockers are on the board, filtered to [`GA: Blocker`](https://github.com/orgs/valkey-io/projects/78/views/1?filterQuery=is%3Aopen+GA%3ABlocker).
 
 API and versioning:
 
@@ -78,7 +67,7 @@ These are welcome before the freeze but do not hold GA.
 ### Known limitations at 1.0
 
 - A config mistake in `spec.config` is written to every node's config at once. A typo or a directive the image does not support crash-loops any pod that restarts, including pods outside the roll ([#430](https://github.com/valkey-io/valkey-operator/issues/430), [#422](https://github.com/valkey-io/valkey-operator/issues/422), [#423](https://github.com/valkey-io/valkey-operator/issues/423)). Test config changes outside production first.
-- [#256](https://github.com/valkey-io/valkey-operator/issues/256) and [#267](https://github.com/valkey-io/valkey-operator/issues/267) above, if their fixes do not merge before the freeze.
+- Any blocker whose fix does not merge before the freeze. The board marks these [`GA: Known limitation`](https://github.com/orgs/valkey-io/projects/78/views/1?filterQuery=is%3Aopen+GA%3A%22Known+limitation%22).
 
 ### Testing during the freeze
 
@@ -117,9 +106,3 @@ Changes to Valkey that came out of operator work:
 - Merged: `ACL DIGEST` ([valkey#4446](https://github.com/valkey-io/valkey/pull/4446)), which the operator will use ([#416](https://github.com/valkey-io/valkey-operator/issues/416)).
 - Merged: `VALKEYCLI_USER` for `valkey-cli` ([valkey#4126](https://github.com/valkey-io/valkey/pull/4126)).
 - Raised: `maxmemory` as a percentage of the cgroup memory limit, so a resized container gets a matching `maxmemory` ([valkey#4798](https://github.com/valkey-io/valkey/issues/4798)).
-
-## Open questions for the weekly meeting
-
-- Do the dates hold?
-- What are the minimum Valkey and Kubernetes versions for 1.0 ([#375](https://github.com/valkey-io/valkey-operator/issues/375))?
-- Which values model does `valkey-resources` use?
