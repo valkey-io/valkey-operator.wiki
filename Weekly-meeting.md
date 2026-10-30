@@ -3,6 +3,111 @@ We typically have a weekly meeting every Thursday at 14:00 UTC.
 
 ## Past meetings
 
+### Tech call 2026-10-29 (14:00 UTC)
+ 
+#### Meeting logistics
+ 
+- Ishan is unavailable for the next two weeks (travelling to Pune with limited connectivity, then Diwali). He may join on 5 November but cannot promise.
+- 5 November: Kyle will chair.
+- 12 November: Bjorn volunteered at the start of the call, and Joe later offered to take the chair back. Confirm who runs it.
+- Deepak introduced two teammates, Souvik and Krishna Priya (KP), who will start contributing over the coming year.
+- Ishan asked Souvik to join the Valkey K8s Operator Slack channel and help test the valkey-resources PRs Joe raised. Ishan has reviewed and tested all of them and they look good, but more eyes are better. Daan has been asked to review them too and will look tomorrow.
+#### Inactive maintainers and the review policy
+ 
+- Inactive maintainers (also a topic at the Contributor Summit):
+  - Kyle: not resolved at the project level. Core also has inactive maintainers. Normally people are asked to give up maintainership if they will not be active, but maintainers who are simply missing stay on.
+  - A "maintainer emeritus" status has been discussed: an acknowledged inactive state that can be reactivated. It reduces the risk of live access and full responsibilities staying with someone who has not participated for a long time and then returns to disrupt plans.
+  - There is no process today. A broader decision would go to the core TSC.
+  - Daan: he is a passive maintainer on valkey-helm (he created a chart once and became a maintainer). Happy to do more if expected, and equally fine not to be a maintainer.
+- Reviews and bandwidth:
+  - Ishan prefers two reviews on every PR, but with limited reviewer bandwidth PRs go stale across the charts.
+  - Kyle: if the maintainer is confident in the area, a one-maintainer rule keeps PRs moving. Two maintainers are not necessary for every change, but maintainers should not merge their own non-trivial code.
+  - Daan agreed: rely on trust and judgment, and ask for a second reviewer on complex or impactful changes. He also raised GitHub's setting to block self-approval, and a security angle: maintainers can usually cut releases, so a compromised account could push a change into an official release. Kyle prefers convention over enforcement but accepted the point.
+  - Silvio: straightforward fixes can go through with one review, new features and complex changes ideally get more than one reviewer.
+- Outcome: write it down. Open a PR to the maintainers document (MAINTAINERS.md) that uses a label (for example feature or major feature) to require two maintainers, and leaves simple changes to judgment. Silvio: "documented, or it doesn't exist".
+#### valkey-resources: dropping the `-valkey-resources` name suffix
+ 
+- Today a release named `test` produces resources named `test-valkey-resources`. Ishan raised the PR (part of a stack Joe wrote) removing the suffix, and is in favour. Ishan approved it during the call.
+- Joe: other charts do not append their chart name. It looks like boilerplate that was never removed. He is migrating dev workloads to the charts to dogfood them.
+- It is a breaking change for existing releases. The documented workaround is to override the full name values. The chart is pre-1.0, and Daan (who added the suffix originally) agrees it should go and expects very few users to be affected.
+- Silvio: check the subchart case. When the chart is a subchart, the release name comes from the parent (for example `nextcloud`), so resources such as ConfigMaps can collide unless a suffix like `-valkey` is applied. A configurable suffix value, defaulting to `valkey`, would cover it.
+- Joe: defer that. If someone makes the case, a value to enable infixing can be added later.
+#### Naming and taxonomy
+ 
+- Kyle: the project's position is to avoid embedding "Valkey" in names where it is not needed.
+  - Infix naming caused real headaches when the project forked, and legal advice had to get involved. The Valkey name is owned by the Linux Foundation, so descriptive names let a future fork avoid carrying the trademark.
+  - This is not ironclad. Minimise rather than eliminate, and especially avoid it where it would force breaking changes later. Where it makes sense in context (for example subcharts), use it.
+- Daan: these are two separate topics (the `-resources` suffix, and putting Valkey in names at all). Naming pods or services after Valkey still makes sense to him.
+- Joe: the operator already prefixes some of the resources it creates with `valkey`.
+- Roberto: the trademark is not the problem since this is an official project under the org. What matters is a consistent taxonomy (for example `valkey-<domain>-<thing>`). Core inherited inconsistent client repository names from the Redis equivalents, and an attempt to rename them consistently was dropped because of breakage risk. Write the taxonomy down and keep to it.
+- Kyle: naming is hard and names get sticky quickly once they are in YAML, so move cautiously.
+  - Example: the Helm release blog uses "standalone" and "replicated" as separate modes, but in Valkey standalone includes replicated, and its opposite is cluster mode. Some providers also call Sentinel a "cluster", which it is not in Valkey.
+  - Needed: a definitive project glossary. Until then, if you are unsure what to name something, tag people on the PR or issue for second opinions rather than charging ahead.
+- Ishan: agrees a glossary is needed.
+#### Consistent values across the three charts
+ 
+- Joe: when building the valkey-resources PRs he asked his AI agent to keep values consistent with the other charts. He does not want different value structures for the same thing (for example network policy) in different charts.
+- Ishan: agreed. Kubernetes-native settings such as network policies should look the same in all three charts so users do not have to relearn them.
+#### Replicas per shard rename
+ 
+- Bjorn added the issue for renaming the `replicas` field so it is explicit that it counts replicas per shard (agreed on last week's call).
+- Ishan's recap: 1 replica per shard means one primary and one replica (two pods). 0 means a single primary pod. A shard owns a range of cluster slots.
+- Joe and Roberto are fine with it, the language is clearer. Joe added the issue to the 1.0 board.
+#### valkey-helm RC1
+ 
+- The RC PR is up and Silvio is testing it, with Roberto helping. Some issues found during testing are being worked through.
+- Silvio finished the last RC task and expects to cut RC1 (standalone and Sentinel) by the end of today.
+- Roberto will hold the Valkey newsletter so it can announce the RC (about a couple of dozen recipients, the best channel to get people testing), and can ask for a social media post. Silvio will tag him on Slack as soon as it is released.
+- A blog post is planned for GA, so the RC announcement is aimed at testers.
+#### Valkey Operator update (Joe)
+ 
+- v0.8 of the operator and its charts was released last Friday. Please upgrade.
+- 1.0 board: most of the issues blocking 1.0 now have PRs against them. About a month remains until feature freeze (1 December).
+- New issues are arriving, and bugs should be squashed as a priority. Joe has not yet triaged the newest issues to see whether they block 1.0.
+- Joe is wary of new major feature requests so late. Small additions are fine (recent example: service account support). Capture bigger requests as backlog issues (Roberto agreed: stabilise, ship the first release, then add more).
+- Contributors are welcome to build larger features on their own branch and drip-feed PRs, as long as it fits the 1.0 schedule. Reviewing PRs and triaging bugs is the biggest unblocker for velocity.
+- Joe's GitHub notifications are in poor shape for now. Ping him on Slack rather than tagging on GitHub.
+- Joe's remaining to-dos: outline what is expected after 1.0 (1.1 and beyond). His time is tight because of Black Friday preparations.
+- Data safety and recovery (Bjorn):
+  - A few recovery and data safety issues should land before the next release. #550 looks mergeable and Bjorn will merge it if nobody objects. #477 helped a lot in his chaos testing runs. He will focus on these.
+  - Joe confirmed both are on the board and can prioritise them if they are critical.
+- TLS and mTLS (Daan):
+  - A contributor's certificate and mTLS work is split into four PRs and the first is close to ready. Merging only the early phases could leave something half-working, so merging needs coordinating.
+  - Daan would like it in 1.0 but accepts other work comes first. Joe asked the author to split it and will work with them to land the PRs in quick succession before the next release (the week after next). If the series is incomplete at release time, the partial commits can be reverted for the release and merged back into main afterwards.
+  - Daan's team also found an upstream Valkey bug with loading certificates.
+- Community: the operator repository reached about 400 stars in the last week (Joe is wary of stars as a popularity measure but will take it). valkey-helm is at 338. Ishan noted a new interested team asked about the operator on Slack, and Daan reported that another service moved to production on Valkey last week.
+#### Roadmap document vs Kanban board
+ 
+- Paul asked which to use for what is covered by 1.0.
+- Joe: the Kanban board is the source of truth. The roadmap document was written about a month ago and he will update it to point to the board. The replicas per shard rename is an example of an item added to the board that is not in the document.
+- Paul will work from the board while helping someone with data safety queries.
+#### Prometheus rules and monitoring PR
+ 
+- Context: a PR proposes shipping Prometheus rules and a dashboard in the operator repo (Daan raised the topic two weeks ago).
+- Daan: alerts about the clusters the operator produces do not belong in the operator repo. If they are shipped, they should live in the chart that deploys the cluster (valkey-resources). Personal view: do not enforce many alerts, alert on symptoms rather than causes, and keep any alerts advisory.
+- Ishan: make them opt-in, off by default.
+- Joe: guidance on monitoring the operator should not be Prometheus-only. The PR also changes the exported metrics, so it is not atomic. The metrics change should be its own PR and he is happy to add additional metrics. He suggested a Helm value to enable Prometheus rules for the operator itself, not for the Valkey instances it provisions.
+- Outcome: Joe will leave a comment and close the PR. Everyone agrees the work belongs in the Helm repo behind an opt-in value.
+#### Automated PR and release testing
+ 
+- Roberto asked whether there is a system to test PRs mechanically.
+- Joe has an agent skill for reviewing PRs open in the valkey-operator repo. It acts as a first pass for readiness for human review and standardises what is checked. He also uses a separate skill when testing a release, which introduces failures. PRs are tested on a real kind (Kubernetes in Docker) cluster. He wants feedback on the PR and still has comments to address.
+- Roberto: please share it. He will work with the EKS team to run it against EKS and is still waiting on Google for GKE access. The goal is to test every release, or at least merges to main, across multiple environments.
+- Joe: lean on Bjorn's chaos testing suite, and look at Chaos Mesh for anything reusable. Ideal workflow: when a PR is raised, deploy it to a real cluster, verify that it does what it says, then try to break it and check for instability. This needs cloud resources.
+- Roberto: AWS can provide resources, but more than one cloud is preferred. Joe will ping him on Slack.
+#### Operator with persistent storage
+ 
+- Daan asked whether anyone runs the operator with persistent storage. He only runs in-memory today, and is wary of low mileage before GA.
+  - Based on his experience with CloudNativePG (a few hundred databases): volume mount failures and pods that cannot be scheduled.
+  - His setup uses OpenEBS local volumes. Ideally the operator would let him declare a node dead and have the pod replaced without manual intervention on the PVC. This has been raised before and is not needed for 1.0, but he wants to understand how the operator exposes such failures.
+- Joe: he plans to run dev workloads as a StatefulSet with persistence enabled, wants partial resyncs when pods are cycled, and can be the guinea pig. Deterministic zone scheduling should keep pods in the same zone as their volume.
+- Bjorn: chaos testing shows StatefulSets getting stuck when a Kubernetes node is killed. Ericsson uses Deployments (no persistence) for this reason. Documentation on how to handle the situation is needed.
+- General agreement that the volume issues are not Valkey specific, and the question is how the operator surfaces and handles them. Daan will try persistence himself in the next few weeks and report back.
+#### Post-1.0 work and upcoming topics
+ 
+- Deepak is working on the post-1.0 items: the Valkey controller, the Sentinel controller, and Valkey ACL. The related issues are labelled post-1.0, so those PRs will stay open for now. Joe will catch up with Deepak on a few points.
+- Ishan posted discussion #544 on native S3 and blob storage support. To be discussed next week (Joe pointed to a similar existing discussion).
+
 ### Tech call 2026-10-22 (14:00 UTC)
 
 #### valkey-helm: release candidate and GA timeline
