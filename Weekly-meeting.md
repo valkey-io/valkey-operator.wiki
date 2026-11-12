@@ -3,6 +3,38 @@ We typically have a weekly meeting every Thursday at 14:00 UTC.
 
 ## Past meetings
 
+### Tech call 2026-11-12 (14:00 UTC)
+
+* Welcome Maitri
+* Valkey Helm
+    * 1.0.0-rc1 still in RC
+        * Released today or tomorrow
+        * Documentation being written too
+        * Valkey 9.2 being released next Tuesday
+        * https://valkey.io/valkey-helm/
+            * This will be modified to include a link to the README docs
+        * Update blog post announcing Helm chart that its now GA
+    * Why Operator over Helm chart?
+        * Running Valkey on Kubernetes, documentation topic, choice points, what does this look like, what does that look like, etc.
+        * Lots of great reasons to use Helm/Operator
+        * It should be the first point on the repo, what is the recommended way to run Valkey on Kubernetes
+            * Cluster = Operator
+            * Single instance for cache = Helm
+            * 300 Single instances for cache = Operator
+* Valkey Operator
+    * What is the scaling limit of Operator?
+        * TODO in perf testing
+        * 
+    * 0.9 releasing today
+    * [[Release v0.9.0 · valkey-io/valkey-operator · GitHub](https://github.com/valkey-io/valkey-operator/releases/tag/v0.9.0)](https://github.com/valkey-io/valkey-operator/releases/tag/v0.9.0)
+        * Update spec.users guide
+    * Daan
+        * Drafting an issue v1beta1
+            * Going from v1alpha1 to v1beta1
+    * Deepak
+        * `spec.acl.userManagement` for Vault
+    * Explicit about certain people experiment with it
+
 ### Tech call 2026-10-29 (14:00 UTC)
  
 #### Meeting logistics
