@@ -35,6 +35,115 @@ We typically have a weekly meeting every Thursday at 14:00 UTC.
         * `spec.acl.userManagement` for Vault
     * Explicit about certain people experiment with it
 
+### Tech call 2026-11-05 (14:00 UTC)
+
+#### Agenda
+1. valkey-helm: GA release and blog post
+2. valkey-helm: Documentation on valkey.io
+3. valkey-helm: New issues
+4. Operator: Support matrix proposal
+5. Operator: API deprecation and migration path
+6. Operator: Config design proposal
+7. Operator: Sentinel and standalone scope
+8. Operator: Default user
+
+#### valkey-helm: GA release
+- RC2 went out this week. GA is targeted for **next week**, because Valkey 9.2 ships the week after and we don't want two releases in the same week.
+- Ishan is out all next week, so Silvio is covering the release.
+- Silvio: no blockers so far, and no complaints on RC2.
+- Praveen (new attendee, evaluating Valkey internally) raised [valkey-helm#309](https://github.com/valkey-io/valkey-helm/issues/309): because of how the ClusterRoleBinding is configured, an operator scoped to one namespace can use its certificate to reach other namespaces.
+  - This is against the **operator** Helm chart, not the standalone `valkey/` chart that is going GA, so it is **not a GA blocker**. The PR will be reviewed in due course.
+  - Ishan asked Praveen to also test the operator and resources charts and file issues, since those are next.
+- Blog post: Edith is drafting it. It still needs a README re-review (Silvio made minor changes) and input from Silvio. The plan is to publish alongside GA.
+  - Kyle asked for draft PRs so the work is visible early. Edith will open a draft PR today.
+
+#### valkey-helm: Documentation on valkey.io
+- Ishan: the [chart README](https://github.com/valkey-io/valkey-helm/blob/main/valkey/README.md) has all the parameters, but how does that get onto valkey.io?
+- Kyle: the site is mid-transition, and the CI jobs that pull content across repos aren't done yet. Guidance for now:
+  - User-facing docs go in valkey-doc (valkey.io). Developer-facing docs stay in the README.
+  - A README can have a short summary that links to valkey.io. Docs should have one canonical location.
+  - Kyle offered to help with the valkey-doc PR.
+- [valkey.io/valkey-helm/](https://valkey.io/valkey-helm/) is GitHub Pages from the repo. It serves [index.yaml](https://valkey.io/valkey-helm/index.yaml), which the release action updates automatically. It **must be kept** for HTTP-based `helm repo add`. The landing page content can be changed separately and is not the documentation.
+- Ishan proposed a Deployment > Kubernetes > Helm section under Topics that covers all three charts.
+- Silvio: the [installation guide](https://valkey.io/topics/installation/) and Get Started page should link to Helm/Kubernetes so people can find it. Current installation content is accurate.
+- To continue async on Slack.
+- Open (from chat): Edith asked who is working on [valkey-helm#286](https://github.com/valkey-io/valkey-helm/issues/286), which was raised in last meeting's notes.
+
+#### valkey-helm: New issues
+- [#307](https://github.com/valkey-io/valkey-helm/issues/307) Overriding valkey.conf settings in Helm
+- [#302](https://github.com/valkey-io/valkey-helm/issues/302) (Silvio)
+- Both are post-GA.
+- From chat (Silvio): valkey-helm depends on Valkey 9.x features for Sentinel failover. Backporting to 8.x would need shell-script workarounds, so there are no plans for it unless there is strong user feedback.
+
+#### Operator: Support matrix proposal ([#375](https://github.com/valkey-io/valkey-operator/issues/375#issuecomment-6612948860))
+##### Joe's proposal
+- **Operator versions:** only one major version is supported at a time, and only the latest minor.
+- **Valkey versions:** in principle, follow whatever Valkey itself supports. At 1.0, only **9.0+** is supported.
+  - 8.0 is blocked by missing legacy slot migration. An issue is open for anyone who wants to contribute it.
+  - A contributor PR lets 8.0 pods start. They currently fail because the default shutdown-on-SIGTERM failover setting only exists in 9.0. We have version gating on configs but not on config enums, and that is needed anyway.
+  - Proposal is to not support 7.2, since it goes EOL shortly after GA. Kyle expects 7.2 support may be extended.
+- **Kubernetes versions:** officially support only non-EOL versions, but don't block deploying on EOL versions (no guarantees).
+  - Currently pinned to 1.31 because of a topologySpreadConstraints feature.
+  - New features should consider workarounds for older versions. The same applies to Valkey: for example, Joe's upstream config-defaults PR would only land in 10.0+, so the operator should have a workaround for earlier versions.
+##### Discussion
+- Deepak: the operator should encourage users to move to newer Valkey versions.
+- Joe: people at several companies are stuck on 8.x for lack of capacity. Adoption is the top priority, which argues for supporting older versions.
+- Kyle: research shows new versions are taken up slowly. Running a version behind is common, and upgrading to the latest minor within 3 months is uncommon. He suggested a calendar-based policy, e.g. supporting Valkey versions released within the past year.
+- Bjorn: Ericsson lags at least a year, partly because of bugs found during internal tryouts.
+- Ishan: 8 to 9 was a substantial engine change, and with few contributors, supporting 8 would add to Joe's maintainer load.
+- **Agreed:** 9.0+ only for 1.0. Revisit 8.0/7.2 support after 1.0. Legacy slot migration is out of scope for 1.0.
+- Legacy slot migration isn't only for 8.0: modules may not support atomic slot migration even on 9.0. The operator could detect this at runtime and fall back.
+##### Operator versioning
+- Ishan asked whether the operator goes to v2 when Valkey 10 ships. Joe: no. New Valkey features land in **minor** versions, with feature gating by Valkey version. Unsupported features are surfaced through an event, status or condition. There are no plans for a major bump.
+- Kyle: the core team discussed Valkey 10 possibly being a long-lived major with minor releases. Possible triggers for an operator major bump: durability in Valkey 10, and Cluster V2 (consensus-based quorum). Deepak agreed Cluster V2 would change how the operator manages member joins.
+- 1.0 means "ready for production".
+##### Default image
+- Bjorn: should the default image be in the matrix, or should users be required to set it?
+- Joe favours removing default images from the code. Users would set the image in the spec, or pass defaults as an operator startup parameter (an existing issue already requests this). That way users control when upgrades happen, with no surprise version bumps on a pod roll ([principle of least astonishment](https://en.wikipedia.org/wiki/Principle_of_least_astonishment)).
+- Pinning the image will go in the production readiness guide (not yet written).
+
+#### Operator: API deprecation and migration path
+- As GA nears, move away from "recreate your clusters" towards gentle migrations:
+  - Support both `replicas` and `replicasPerShard`, mark `replicas` deprecated, and drop it in a later API version. Same for `spec.users` to `spec.acl.users`.
+  - Daan: a field defaulting to zero during the transition is a danger zone.
+- Release plan: currently 0.8, then 0.9, 0.10, then 1.0.
+- Deepak asked whether deprecation follows: deprecated in V, both supported in V+1, removed in V+2. Joe is leaning towards absorbing breaking changes in CRD API versions instead: v1beta1 supports the deprecated fields, and v1beta2 drops them. v1 means no breaking changes without v2.
+- Kyle: in product terms, beta means feature complete, and RCs are betas. Daan checked the Kubernetes definition: beta means the API is mostly stable, and breaking changes are allowed only with a migration path, which matches what we are doing. ([Kubernetes deprecation policy](https://kubernetes.io/docs/reference/deprecation-policy/))
+- **Agreed:** move the CRDs to beta. The operator is called 1.0 because it is production ready.
+- Joe will update the proposal with the comments raised.
+
+#### Operator: Config design proposal
+- A shared ConfigMap across the whole cluster causes bugs. For example, a new config that the running Valkey version doesn't support gets picked up when a container restarts (failed liveness probe, OOM).
+- Proposal: **per-node ConfigMaps**. The issue collects the related config bugs and works as a design proposal/epic.
+- Joe aims to flesh this out before 1.0. Please comment on the issues.
+
+#### Operator: Sentinel and standalone
+- Nothing for Sentinel or standalone goes into `main` before 1.0. Development continues on a separate protected branch (announced in Slack), tracked in Deepak's epic [#572](https://github.com/valkey-io/valkey-operator/issues/572).
+- Decoupling refactors could go to `main` later, probably not before 1.0.
+- The branch will get Docker images so people can try it. The plan is to merge it into `main` around 1.1/1.2.
+- Ishan confirmed RC1 (first week of December) won't include Sentinel/standalone. He suggested a 1.1 RC about 2 weeks after GA. Joe: that's the goal.
+
+#### Operator: Default user
+- [#489](https://github.com/valkey-io/valkey-operator/issues/489) (documenting the default user) is to be superseded by [#593](https://github.com/valkey-io/valkey-operator/issues/593).
+- Today, Valkey creates a default user even when `spec.users` is empty or only defines other users (e.g. Alice, Bob). That is effectively a backdoor.
+- Proposal: disable the default user unless it is explicitly enabled in `spec.users` (e.g. `enabled: true`).
+- Daan: in the valkey-resources chart values, include the default user commented out so it's visible.
+
+#### Not covered
+- Handling quorum loss
+- Waiting for caught-up replicas when draining a primary ([#562](https://github.com/valkey-io/valkey-operator/pull/562))
+- Child resource naming: settled (Deepak)
+
+#### Action Items
+- **Edith:** open a draft PR for the Helm GA blog post and README changes (today)
+- **Silvio:** review the blog post and README; cut valkey-helm GA next week
+- **Silvio, Edith, Kyle, Ishan:** settle Helm docs placement on Slack; open a PR to valkey-doc and link it from the installation guide
+- **Praveen:** test the operator and resources charts and file issues
+- **Maintainers:** review the PR for valkey-helm#309; find an owner for valkey-helm#286
+- **Joe:** update the support matrix proposal (#375) with comments; flesh out the per-node ConfigMap design before 1.0
+- **Joe / contributors:** remove default images from the operator (piggyback on the existing issue)
+- **All:** comment on #593 (default user) and the config issues
+
 ### Tech call 2026-10-29 (14:00 UTC)
  
 #### Meeting logistics
