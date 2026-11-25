@@ -3,6 +3,109 @@ We typically have a weekly meeting every Thursday at 14:00 UTC.
 
 ## Past meetings
 
+### Tech call 2026-11-19 (14:00 UTC)
+
+#### Housekeeping
+- Valkey 9.2 public release at 15:00 UTC (10 AM New York); Kyle dropped early to coordinate it.
+- The Valkey Helm announcement blog has been cross-posted to the DoK blog (thanks Sergey).
+- Ishan is OOO 9-12 Dec; Joe volunteered to chair the 10 Dec call.
+
+#### Valkey Operator: release plan and API versioning (Joe)
+- v0.9 released last week; v0.10 planned for next week.
+- Feature freeze remains 1 December.
+- A v0.11 after 1 Dec has been floated as a pre-1.0 migration step onto the `v1beta1` CRD API version. Not decided yet.
+  - Daan questioned whether it is needed: if v0.10 starts rejecting deprecated fields, we may be able to go straight to 1.0. Daan drafted an issue on promotion to beta that explains the process; Joe to review it alongside the support matrix and versioning plan.
+- An RC is planned before 1.0.
+- Proposed `spec.config` change: move from `map[string]string` to a list of `{name, value}` entries.
+  - Provides an abstraction over a Go primitive, enables Kubernetes patterns such as `valueFrom` (e.g. downward API), and allows duplicate keys like `loadmodule` (not the primary reason).
+  - Migration impact still to be worked out. Rationale: this is the last chance for a breaking change before committing to beta.
+- On the "~14 months" figure (Kyle's question): this is Kubernetes API convention, not SemVer. A beta API version signals roughly a year without breaking changes; alpha makes no promises.
+  - Deepak: beta allows minor modifications, `v1` is the stable commitment.
+  - Joe: promotion to `v1` usually follows 1-3 years without changes. Within beta, prefer adding new fields and deprecating old ones (or a `v1beta2`) over breaking changes.
+
+#### Valkey Operator: 1.0 board and blocked PRs (Joe)
+- Several PRs blocking 1.0 were opened by contributors who are now unresponsive. Volunteers needed to pick them up.
+  - Joe to post the list in Slack; Ishan asked for it to also go to the Valkey help-wanted channel.
+- Forced takeover PR: needs to change direction, but the author has pushed new commits recently.
+  - Daan suggested explicitly asking the author whether they can continue in the next 1-2 weeks.
+  - Decision for 1.0: the operator should not act automatically where there is a risk of data loss; this stays a manual operation.
+  - Bjorn: the PR is large but the fix should be small. Daan has bandwidth this week and next to help.
+- Priority: data-safety items are blockers. Other issues on the board can slip to 1.1. Joe wants to avoid scope creep from newly reported bugs.
+- Bjorn asked for a way to see Sentinel-related issues; a Sentinel label exists and Deepak will apply it.
+- Joe has limited time right now (on call for Black Friday next week) and expects more time in December.
+
+#### Valkey Operator: PR triage
+- As of 13:00 UTC: 55 open PRs (3 approved, 31 awaiting approval, 7 active drafts, 14 stale).
+- Many are reviewed but waiting on merge order:
+  - Config map refactoring (to fix bugs) is blocking several PRs.
+  - Daan's change to stop reconciling a Valkey node without an owner had to land first; Joe now has a stack of 5 PRs for per-node config maps, which in turn blocks 2-3 more.
+  - Parallel cluster state lookups block the hibernation feature contributed by Sergey.
+- Improvement: mark PR dependencies explicitly with blocked-by relationships in GitHub.
+
+#### Valkey Operator: Sentinel / standalone (Deepak)
+- Several PRs merged. The Valkey CRD is merged on the feature branch; the Valkey controller PR is pushed and being tested.
+- Contributions are coming in (e.g. from Shashi). Deepak is asking reviewers to go through PRs in sequence.
+- No dedicated meeting slot needed; it will be covered in the operator section, with more focus after 1.0.
+- Question: merge the alpha-gated CRD and controller to `main` now?
+  - Joe: wait until the 1.0 release branch is cut (around the 1 Dec freeze/RC) to avoid exposing unready features. Ishan and Bjorn agreed.
+  - Deepak will keep raising sync PRs from `main` into the Sentinel branch and will raise it again if the churn gets too heavy.
+- 1.0 GA is estimated for early/mid January, with a target of Q1 2027.
+
+#### Contributor growth (Ishan)
+- Contributors are mostly the people already on this call.
+- Kyle: the current number is healthy; more is not always better. Contributors usually come from job interest, so the focus should be on finding other organisations that care.
+  - Operator: we are intentionally not making noise before GA, which limits inflow until then.
+  - Helm: be very responsive to issues after 1.0 and engage those reporters. Ishan has started triaging Helm issues.
+
+#### Documentation (Bjorn's question)
+- After 9.2, documentation moves out of `valkey-doc` into the individual repos over the next ~30 days. The website will pull Markdown directly from each repo.
+- No docs changes until then, since 9.2 will bring a lot of traffic to the docs.
+
+#### valkey-helm: CHANGELOG and release notes
+- valkey-helm has no CHANGELOG in its chart directory, unlike the operator and valkey-resources charts. Issue created and assigned to Silvio.
+- Kyle: dislikes duplicating information, since release tags already generate notes.
+- Joe showed that the generated notes are only commit summaries. The CHANGELOG is human-readable and gives one place to see what changed between versions (e.g. 0.8 to 1.0).
+  - Current process: contributors add an entry under `Unreleased` in their PR; at version bump, `Unreleased` is renamed to the version (manually).
+- Kyle: the operator does more here than the rest of the project; Helm currently looks like core/modules. Releases should be mechanical and not depend on people following conventions.
+- RC release notes:
+  - Joe: each RC lists changes since the previous RC; the GA release lists changes since the last GA release.
+  - Kyle: this differs from the rest of the project, where each tag compares to the previous tag (linear). Fine, but be aware of it.
+  - Silvio: RCs are uncommon for charts. RC entries in the CHANGELOG should be temporary and collapse into the final version at release.
+- Silvio proposed a separate "upcoming" file that a release script moves into the CHANGELOG and into the GitHub release notes at version bump.
+  - Agreed: start manually, script it later.
+- References: [valkey-operator v0.9.0 release](https://github.com/valkey-io/valkey-operator/releases/tag/v0.9.0), [Kubernetes CHANGELOG format](https://github.com/kubernetes/kubernetes/blob/master/CHANGELOG/CHANGELOG-1.37.md#changelog-since-v1371) (Deepak's example), [Slack thread](https://valkey-oss-developer.slack.com/archives/C09JZ6N2AAV/p1794912410625069)
+
+#### valkey-helm: 1.1 release
+- Ishan has a PR open for valkey-helm 1.1 with Valkey 9.2.0.
+- The 9.2 changelog is not small, so Silvio will run his test suite against a live EKS cluster first (end-to-end, failovers) and then merge and release.
+- Silvio will save and share his test setup and prompt; live-cluster testing should become part of the normal release process.
+
+#### valkey-resources: first-class values (Joe's PR)
+- Ishan and Daan tested the functionality and it works. Ishan likes the values file approach but not the embedded JSON.
+- Silvio: likes the proposal as a lower barrier to entry, as long as we can maintain it.
+- Daan: uses his own chart. Prefers explicit values with comments and suggested settings over defaults and extra abstractions.
+- Deepak: Helm should be a tool, not a service; any "intelligent" configuration belongs outside the chart (they use a parent operator that sizes clusters from QPS and data size).
+- Ishan: we should avoid a kube-prometheus-stack-sized values file.
+- Joe: the operator CRD is already the abstraction. Adding another layer in Helm risks confusion when the operator docs say one thing (e.g. `spec.scheduling...`) and Helm uses different keys. Limit Helm-side changes to working around Helm quirks, e.g. dictionaries instead of lists so hierarchical overrides merge.
+- Silvio: the CRD's deep nesting (e.g. TLS under networking) is a barrier for new users; the examples help. Suggested a guided generator or tutorial.
+  - Joe: that is the aim of story-driven, user-facing docs, starting next month.
+- Keeping the values schema in sync with the CRD is currently manual (issue open). Joe: not a priority; once the operator 1.0 spec is fixed, generate it and hand-edit if needed. Schema validation matters more for valkey-helm, where values change often.
+- Release order: the operator Helm chart ships the same day as Operator 1.0 (Deepak and Daan both use it). valkey-resources can follow later.
+- Reference: [Slack thread](https://valkey-oss-developer.slack.com/archives/C06RQ5P6QPL/p1795016545624889)
+
+#### valkey-helm: project board and resource defaults (Ishan, Silvio, after the call)
+- Ishan proposed a Kanban-style project board for valkey-helm covering bugs, tests and feature requests, with a release train every 2-4 weeks.
+  - Silvio: stay close to how upstream Valkey works; he has been using milestones so far.
+  - Ishan to set up the board with Kyle, in line with upstream.
+- Resource defaults issue: Silvio is against default CPU/memory requests and limits (risk of OOM kills or evictions in different environments). Prefers documenting tested sizes and exposing `maxmemory` as an explicit chart option with no default. To continue async on the issue.
+
+#### Action Items
+- Joe: post the list of 1.0-blocking PRs that need owners in Slack (and the help-wanted channel); explicitly ask the forced takeover PR author whether they can continue; review Daan's beta promotion issue; add blocked-by relationships between PRs; chair the 10 Dec call.
+- Daan: help unblock the forced takeover PR and other 1.0 blockers.
+- Deepak: apply the Sentinel label; keep syncing `main` into the Sentinel branch.
+- Silvio: valkey-helm CHANGELOG issue; test and release valkey-helm 1.1 (Valkey 9.2.0); share the live-cluster test suite.
+- Ishan: set up the valkey-helm project board with Kyle; triage valkey-helm issues.
+
 ### Tech call 2026-11-12 (14:00 UTC)
 
 * Welcome Maitri
