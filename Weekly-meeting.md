@@ -3,6 +3,81 @@ We typically have a weekly meeting every Thursday at 14:00 UTC.
 
 ## Past meetings
 
+### Tech call 2026-11-26 (14:00 UTC)
+  
+#### Housekeeping
+- Deepak is OOO this week. Ishan is OOO from the evening of 8 Dec to 12 Dec; Joe will chair the 10 Dec call.
+- GitHub org access:
+  - Ishan tried to add Daan to the project board, but Daan (and several regular contributors on this call) are not in the `valkey-io` org, so they can't be assigned from the board. They can still be assigned from the issue or PR itself.
+  - Kyle: wants regular contributors in the org and will chase an update. Right now only one person can add members, and seats may be limited. In the meantime, the board can be driven by labels/GitHub Actions instead of manual moves.
+  - Ishan has asked in the contributors channel for a "Valkey K8s" GitHub team (there are 18 teams today) and is waiting for a green light before creating it. Kyle supports it, since it would unify the Helm and Operator groups.
+#### valkey-helm: adoption metrics
+- The numbers don't agree: roughly 48,000 pulls reported for valkey-helm since 1.0, while Artifact Hub shows about 150.
+- Post-GA activity is picking up: Sentinel users are filing issues and feature requests, and outside PRs are coming in. Plan is to triage, merge and release every 2-4 weeks.
+- Kyle asked what the numbers are for: overall traction, or who uses which mode (standalone, replicated, Sentinel)?
+  - There is no reliable way to get Helm usage numbers. Chart assets point at GitHub releases; they could point at a Valkey-owned S3 bucket instead, but that adds little over GitHub's download counts, which can be inflated by automation.
+  - The operator at least has image pull counts. Operator images currently go only to GHCR (see Docker Hub section below).
+  - Ishan: people outside this group are now mentioning Valkey Helm in talks, which is a better signal. A pull count as a target would run into Goodhart's law.
+- Kyle (chat): will ask the Linux Foundation for a full view of the traction of blog and social posts around the Helm 1.0 launch, to give a trajectory.
+#### Valkey Operator: 0.10 and RC timeline
+- Daan has two PRs for 0.10 with reviews from Bjorn and Joe; remaining comments are small and he expects to merge today or tomorrow.
+- Joe: 0.10 may be cut tomorrow or Monday, depending on the remaining issues.
+- Ishan: if 0.10 lands this week, the RC would follow in the week of 7 Dec (around 10-11 Dec). Joe estimates the RC cut in about 10 days to 2 weeks.
+#### Valkey Operator: project board
+- "GA" is a custom project field Joe created, not a label, so it can only be set from the project view. Ishan added Daan's PR #697 to the project.
+#### Valkey Operator: GA blocker review (Joe)
+- Bjorn has been running chaos tests for two days. The issue already assigned to Joe shows up a lot. He also found a new one: when scaling shards and deleting the primary pod right after scaling, its slots get taken over instead of a replica being promoted, which loses data. Issue and PR filed today.
+- Secrets-related issue: no PR exists; not a blocker. Downgrade to a known limitation ("make sure your secrets are defined correctly").
+- Forced takeover (PR #494):
+  - Reworked so the user sets a forced-takeover annotation and the operator then orchestrates the takeover. The earlier approach (automatic forced takeover after quorum is lost for a timeout) risked data loss without user consent and is gone.
+  - Joe had considered downgrading this to a known limitation with documentation for manual `CLUSTER FAILOVER TAKEOVER`/`FORCE`, but the PR moved overnight.
+  - Daan: data guarantees matter and manual recovery is where people get stuck, so it is worth getting in.
+  - Decision: keep it as a blocker and aim for 1.0. Daan will review again.
+- Joe took over two PRs he wants in 0.10, and assigned himself another issue he wants in 1.0 (current solutions are still a bit messy).
+- Manually edited ValkeyNode labels (Daan's PR):
+  - The issue only occurs when someone edits labels by hand. Daan's latest suggestion (correct labels when sure a node is primary) grows the scope. Joe floated storing node/shard index on the ValkeyNode spec instead of user-mutable labels.
+  - Daan: defending against manual edits like this would lead to many more issues of the same kind; you can break most Kubernetes resources by editing labels.
+  - Decision: mark as a known limitation. Daan to comment on the PR. Bjorn: document that users should not touch ValkeyNodes directly.
+  - Joe: many blockers were added only so they weren't lost sight of.
+- Governance/policy/docs issue: Joe will pick it back up after the RC cut and flesh it out in December or January.
+- CRD linting with Kube API Linter:
+  - Kept as a blocker because any API-changing recommendations should land while still in alpha, before promotion to beta. Not required for 0.10.
+  - The results are two months old. Bjorn will rerun the linter on the current version and comment with the warnings. Joe left a message on the issue: if the assignee doesn't respond by Friday, it moves to Bjorn.
+  - The assignee replied during the call offering a PR. Daan: a PR based on two-month-old results isn't useful; rerun first.
+  - Ishan noted the run used the default linter config. Joe and Daan: no reason to tune it now; revisit around `v1beta2` or `v1`.
+  - Policy (Joe): if adding limits, make them strict from the start. Loosening a limit (e.g. raising `maxItems`) is fine within the same API version; tightening one needs an API version bump. Many min/max lengths have already been added since the original run (e.g. Deepak's max cluster name length work).
+- AI review bots: CodeRabbit is too eager with its "learnings". Ishan: CodeRabbit and Greptile learnings apply org-wide, not per repo. Follow-up from ValkeyConf: find where these learnings are stored and correct the bad ones.
+- Contributors not on the call: melancholictheory (contributor) and Sandeep (maintainer) likely can't make this slot because of time zones. Not every contributor can be expected to join.
+#### Valkey Operator: "should" items
+- melancholictheory has PRs up for some of these; one was blocked on Joe's per-node ConfigMap change and has now been updated, so it can be reviewed and merged.
+- Failback: the primary starts on node index 0 but can fail over to another index over the cluster's lifecycle. Initial API sketch lets users configure failback after a quiet period.
+  - Daan: consider jitter, so that many Valkey clusters in one Kubernetes cluster don't all fail back at once.
+  - Marked as a "should"; 1.1 is a realistic target since it needs more discussion.
+- Primaries balanced across workers: blocked on the failback issue; closes when that lands.
+- Reconciliation performance metrics: already captured, but documentation is missing. Tagged as documentation; will be covered in a round-up of missing docs.
+- Dashboards: Joe will share a scrubbed Grafana dashboard for operator-managed clusters (uses kube-state-metrics to turn status fields into metrics). Intended as a baseline starting point, not an opinionated dashboard. Daan has a similar one for Postgres.
+- Valkey Admin (Ishan's question):
+  - Joe: the operator's job is observability of what the operator is doing (healthy, reconciling, stuck on a missing pod). Observability into Valkey itself is for tools like Valkey Admin or BetterDB.
+  - Valkey Admin can be attached today as a sidecar via `spec.containers`, though it is a bit messy. Joe's feedback to the Valkey Admin team at ValkeyConf: avoid needing a sidecar, or support dynamic reload so updates don't require rolling database pods.
+  - Edith (chat): example of the Percona Postgres operator adding PMM as an optional sidecar that registers with the server on startup ([pmm.go](https://github.com/percona/percona-postgresql-operator/blob/498d50bf74e57c90a13cb374047ff2bd0ee42aeb/percona/pmm/pmm.go#L246-L283)). Something similar could make Valkey Admin optional at install time.
+  - Ishan to follow up with Joe by DM, or at the 17 Dec call after RC1.
+#### AI review instructions and human PR descriptions (Daan)
+- Related PR: [valkey-operator#507](https://github.com/valkey-io/valkey-operator/pull/507) (already merged).
+- Daan: a human-written description forces the author to think about and understand the change. An alternative that works for his team: keep the AI description but have it leave the human section empty, and instruct the AI to be concise and always explain why the change is needed.
+- Bjorn: AI tools may fill in the human section anyway, even when told not to.
+- Joe: fine with AI doing the "paperwork", as long as there's a short human paragraph on what is being added. The AI part can sit in a collapsible section.
+- Inspiration: [Simon Willison on details/summary](https://simonwillison.net/2026/Nov/9/details-summary/)
+#### Helm charts for the operator and valkey-resources (Ishan)
+- Ishan dropped the single shared project board topic for now.
+- Joe: the operator Helm chart matters more than valkey-resources and needs little work beyond the PR he needs to deploy the operator with Argo CD (input welcome from anyone experienced with Argo CD).
+- valkey-resources does not need to ship at the same time as 1.0; there is more time to settle its values. Ishan: refactor the valkey-resources architecture after the operator RC.
+- Priority: operator 0.10, then the 1.0 RC.
+#### Operator images on Docker Hub (Ishan)
+- Operator images are pushed only to GHCR. Kyle's earlier answer was that Docker Hub would come at 1.0.
+- Daan asked what problem this solves, since it adds complexity. Ishan: visibility; people search Docker Hub. The operator currently only shows up there under Docker Hardened Images. Valkey core is pushed to both registries, so that's the pattern to follow.
+- Bjorn: the publish workflow needs updating. Daan: Valkey's Docker Hub credentials probably already exist.
+- Ishan will create an issue, self-assign, and aim to have it working before the RC.
+
 ### Tech call 2026-11-19 (14:00 UTC)
 
 #### Housekeeping
