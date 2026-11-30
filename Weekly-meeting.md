@@ -1,6 +1,20 @@
 # Weekly meeting schedule
 We typically have a weekly meeting every Thursday at 14:00 UTC.
 
+## Future discussion items
+
+In some sort of priority order:
+
+1. 1.0-rc open issues
+  - bugs and perf issues
+  - Anything we urgently need to get in?
+  - Aiming to cut first rc w/c 7th Dec
+1. 1.0 documentation
+1. 1.0 readiness
+1. valkey-k8s team and Maintainers policy (what do we need to establish a MAINTAINERS.md file)
+1. 1.1 roadmapping
+
+
 ## Past meetings
 
 ### Tech call 2026-11-26 (14:00 UTC)
