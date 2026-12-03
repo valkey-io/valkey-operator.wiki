@@ -9,8 +9,92 @@ In some sort of priority order:
 1. valkey-k8s team and Maintainers policy (what do we need to establish a MAINTAINERS.md file)
 1. 1.1 roadmapping
 
-
 ## Past meetings
+
+### Tech call 2026-12-03 (14:00 UTC)
+
+#### Housekeeping
+- Valkey version bumps: Sarthak's Valkey bot now opens a PR automatically whenever a new Valkey version is released. Silvio merged the bot's PR and closed Ishan's earlier one (which had already been updated to 9.2.1).
+- Operator images on Docker Hub: the repository now exists ([[valkey/valkey-operator](https://hub.docker.com/r/valkey/valkey-operator)](https://hub.docker.com/r/valkey/valkey-operator)), set up with Roshan's help. Ishan still has one PR to update so the images are actually published there.
+- Helm charts stay on GitHub, since `helm install` pulls them from GitHub releases. The [[Docker Hardened Images valkey-chart](https://hub.docker.com/hardened-images/catalog/dhi/valkey-chart)](https://hub.docker.com/hardened-images/catalog/dhi/valkey-chart) is maintained by Docker, not by the project. Ishan and Silvio took the rest of this offline.
+
+#### Valkey Operator: 1.0 RC open issues (Joe)
+- Feature freeze has been in effect for the last couple of days.
+- Joe spent the past week trying to break clusters and find edge cases, filed a batch of issues, and split them into blockers and shoulds on the board. Joe started a "future items to discuss" list on the weekly meeting wiki page so topics raised in Slack don't get lost.
+- Blockers:
+  - Almost all have PRs. Joe has finished reviews on two of melancholictheory's PRs but hasn't posted them yet.
+  - #595 and #596 have no owner or PR. Bjorn will take one; Joe will ask in Slack for someone to take the other.
+- Shoulds (don't block 1.0, can go in if ready):
+  - A recently merged PR added two status fields: cluster node ID (read from Valkey cluster) and data volume ID (useful when the node ID changes but the data is still there). New issues move logic that currently relies on the pod IP status field (has the pod rolled, is it alive) onto these fields. The pod IP field was meant for observability and has grown many other uses.
+  - Performance issues found when simulating 500 to 1,000 monitored nodes. Unlikely anyone runs that scale on day one of 1.0.
+- Whatever shoulds don't land move to the 1.1 board. The 1.1 board also holds work that is ready but blocked by the freeze, plus minor edge cases (for example, someone editing a generated ACL secret: not something users should do, but the operator should still protect against it).
+- A 1.2 project now exists for longer-term items. First entry: the Valkey ACL custom resource.
+- Bottleneck is reviewer capacity: issues get PRs almost overnight, but reviews lag, and the holidays are coming.
+- Kyle: link the 1.1 and 1.2 boards from the README so feature requests can be answered with "planned for 1.1". Joe will do this as part of the docs cleanup (README and other markdown files need a once-over).
+
+#### Grafana dashboards
+- Ishan proposed shipping recommended dashboards in the Helm chart, off by default, similar to [[CNPG's cluster chart monitoring](https://github.com/cloudnative-pg/charts/blob/main/charts/cluster/monitoring/metrics-clusters_postgresql_cnpg_io.yaml)](https://github.com/cloudnative-pg/charts/blob/main/charts/cluster/monitoring/metrics-clusters_postgresql_cnpg_io.yaml).
+- Sergey has no strong opinion but doubts it is useful in the chart; he suggests publishing to the Grafana dashboard library, where people usually look. He will ask Gabriele (CNPG) whether shipping dashboards in the chart has proven useful.
+- Decision: for 1.0, provide a suggested Grafana dashboard available on the Grafana website. Deployment through Helm charts will be decided after 1.0.
+
+#### Valkey Operator: Kube API Linter follow-ups
+- Still a blocker. The first PR (required/optional markers, matching existing requirements) is merged.
+- Joe's suggested next steps: make `containers` a list-type map keyed on `name`, and require exactly one of the two trust source fields. The plan for the PR is unclear, so Joe rates it amber, leaning red.
+- No-bools rule:
+  - Bjorn flagged the boolean on/off for the exporter.
+  - Joe agrees with the rule in general (enums are more extensible), but ACL user fields that map directly to ACL strings (`enabled` to `on`/`off`, `nopass`, `resetpass`) can stay booleans, and he is willing to accept the exporter `enabled` boolean too.
+  - Since this is v1beta1, a `mode` enum can be added later (additive) and `enabled` deprecated.
+  - The inconsistent field (boolean on ValkeyNode, string on ValkeyCluster) should be fixed before v1beta1. It is already listed as blocking the v1beta1 promotion issue. Daan volunteered: low effort, since ValkeyNode is managed only by the operator. He has time set aside tomorrow.
+- Limits (max lengths, max items):
+  - Bjorn: start as strict as possible and loosen later. Joe: loosening doesn't need an API version bump (e.g. `maxItems` 10 on containers, maybe 100 on tolerations).
+  - Daan: tightening an absurd limit later can be shipped as a breaking change without a new API version; functionality matters more than API hygiene and this shouldn't block the release.
+  - Joe: a new API version is the right moment for breaking changes, so we don't have to break the API again in three months.
+  - Action: look at what other operators set and adopt similar restrictions. Daan offered to drive the issue, since the assignee wasn't on the call.
+
+#### Valkey Operator: RC and GA timeline
+- 0.10 was cut and released on Monday, leaving little time to cut an RC this week.
+- Joe doesn't want an RC for its own sake. First land the blockers that have PRs, especially the data safety ones. Target: late next week, at the latest early in the week of 14 Dec.
+- Kyle:
+  - Decide how long the RC stays open and how that interacts with the holidays. An RC on 18 or 19 Dec with a week of testing is not useful. Set a cutoff date after which the RC moves to January.
+  - Define rules for RC2 up front. Ideally RC2 has zero changes from GA. Avoid endless RC cycles (early Redis 3 releases went to around RC12 and took a year).
+- Joe:
+  - Wants an RC out before the holidays for people who have spare time to test.
+  - The RC should sit for about a month, plus the holidays.
+  - RC2 only if RC1 testing surfaces new bugs not already tracked and deferred.
+- GA window: agreed in September/October as January to March. Joe wants to lean early: chaos testing gave much more confidence about recovery and data loss. Working plan: RC around 11 Dec, GA in the week of 11 Jan or 18 Jan.
+- Joe plans to deploy the RC to production after that and move non-caching workloads onto it. Daan can deploy the RC before his own freeze starts on 18 Dec.
+- Production readiness:
+  - Daan runs the operator in many places (a few thousand ops/s in a shadow data center, Envoy rate limiting on about 8 clusters, fail-open) with no issues so far. Those workloads aren't critical and rarely use persistence, so he wouldn't call it battle-tested yet. Even CloudNativePG, with years of mileage, still has bugs.
+  - Joe: 1.0 could be declared production ready for ephemeral workloads such as caching, with caution advised for source-of-truth data.
+  - Kyle: probably fewer than 50 users today; expect a 10x to 100x jump at GA, with issues to match. One of his customers plans to run 183 isolated instances but won't touch it before GA, and many cautious on-prem customers are waiting for 1.0. Balance caution against further delay.
+  
+#### Documentation
+- Docs are written in each repo. A GitHub Action will copy markdown one way into valkey-doc, and valkey.io will index it through the valkey-io.github.io repo. Kyle is also working on a way for doc writers to merge markdown changes in specific folders without write access to the repo (a proxy user, based on something Amazon is building). Expected to be in place by GA in January.
+- Ishan: valkey-helm went GA last month without docs, and two more charts go GA in January/February.
+- Kyle: the operator and each Helm chart (operator, valkey-resources, valkey) need a dedicated `docs` folder (a GitHub README can't be pulled in), possibly with a single table-of-contents markdown file.
+- Structure:
+  - Joe will start a sitemap and break up the monolithic ValkeyCluster markdown: resources, overview (what it is, when to use it), architecture, available options.
+  - Silvio suggested following Kubernetes docs: a concepts/guide page per resource that links to a full API reference ([[Deployment concepts](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/)](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/), [[Deployment API reference](https://kubernetes.io/docs/reference/kubernetes-api/apps/deployment-v1/)](https://kubernetes.io/docs/reference/kubernetes-api/apps/deployment-v1/)).
+  - Kyle: that's the standard reference plus topic pattern used on valkey.io (command reference, docs by topic).
+- Kyle will connect Joe with Dragos, the project's only professional docs writer, who is reorganizing the Valkey docs. He can also review as someone new to the operator.
+- Roadmapping moved to a later call.
+
+#### `preferredEndpointType` / per-node Services (Daan)
+- Related PR: [[valkey-operator#378](https://github.com/valkey-io/valkey-operator/pull/378)](https://github.com/valkey-io/valkey-operator/pull/378) (option to create a Service per Valkey node and announce it in `CLUSTER NODES` instead of pod IPs).
+- Problem: Envoy Gateway and Atlantis (both Go, both using radix) never reconnect after a full roll of the cluster when there was no traffic during the roll. The client keeps the stale pod IPs and never calls `CLUSTER NODES` again. Arguably a client bug, but much more common on Kubernetes, where all IPs can change. Switching to per-node Services fixed both for Daan.
+- Joe: valkey-helm's cluster mode already announces the Service. He disagrees with changing the default because of one poorly implemented client; prefers documenting it in a production readiness guide or a FAQ/troubleshooting section. His dev workloads use pod IPs without problems.
+- Bjorn: many clients take a seed address (the Service) to rediscover the cluster when all known nodes fail.
+- Latency of the extra hop: Daan and Silvio expect it to be negligible, since it's a kernel-level destination rewrite (iptables or eBPF/Cilium) with no inspection.
+- Joe raised the principle of least astonishment: users may ask why services are used when they didn't configure them. Ishan: an opt-out and clear docs would cover that.
+- Outcome: not for 1.0. Daan will open a low-priority issue to discuss options: document it, set it in default values, or make it the default long term.
+
+#### After the call: incoming issues and PRs (Ishan, Silvio)
+- valkey-helm downloads: about 50,000 to 60,000 from GitHub releases versus about 150 on Artifact Hub. Usage is clearly growing and issues are coming in.
+- Silvio reviews every issue. Many are AI-found corner cases (e.g. a few seconds of stale reads if a pod dies mid-write). These reflect Valkey's asynchronous replication; fixing them would add replication latency. He won't act on these without real-world reports.
+- Issue: switching the image to valkey-bundle drops the JSON module. Silvio will test, since the bundle image should include JSON. If the cause is outside the project, document it and point users to the image maintainers.
+- Modules have limited support in cluster mode (e.g. search), so some won't work with the operator, which only runs clusters.
+- Silvio will clear the backlog.
+
 
 ### Tech call 2026-11-26 (14:00 UTC)
   
