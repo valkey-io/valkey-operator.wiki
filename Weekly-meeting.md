@@ -11,6 +11,10 @@ In some sort of priority order:
 
 ## Past meetings
 
+### Tech call 2026-12-10 (14:00 UTC)
+
+
+
 ### Tech call 2026-12-03 (14:00 UTC)
 
 #### Housekeeping
