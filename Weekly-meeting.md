@@ -13,7 +13,25 @@ In some sort of priority order:
 
 ### Tech call 2026-12-10 (14:00 UTC)
 
+#### Valkey Helm
 
+- A new chart version is out.
+- Two people opened issues asking to run Valkey across multiple Kubernetes clusters. We need to understand the use case better before deciding anything.
+  - Action: ask them to start a GitHub Discussion that describes the use case, and follow up with questions there.
+- Next for the chart is authentication. Sentinel and Valkey currently manage users in different ways, and the goal is a single user management model for both.
+  - Action: send Silvio an overview of how the operator handles user management, as a reference.
+- [valkey-helm#312](https://github.com/valkey-io/valkey-helm/pull/312) (generate passwords automatically in `usersSecret`): push back on the current approach and suggest alternatives on the PR.
+
+#### Valkey Operator
+
+- Consider running the chaos tests against multiple Valkey versions.
+- Valkey 9.2.2 adds new features, including post-quantum TLS support.
+- These items block promoting the API to v1beta1:
+  - [#794](https://github.com/valkey-io/valkey-operator/issues/794) Bound ValkeyCluster strings and lists before v1beta1
+  - [#795](https://github.com/valkey-io/valkey-operator/issues/795) Replace ValkeyNode `status.ready` with the Ready condition
+  - [#804](https://github.com/valkey-io/valkey-operator/pull/804) Reject adding or removing `networking.tls` on a running cluster
+- [#596](https://github.com/valkey-io/valkey-operator/issues/596) (two nodes claiming a shard's slots lose data on a roll) is at risk for 1.0. It only affects clusters without persistence.
+  - Action: ask praveenc7, who reported it, how likely the scenario is. If it is an edge case, demote it from Blocker to Should.
 
 ### Tech call 2026-12-03 (14:00 UTC)
 
