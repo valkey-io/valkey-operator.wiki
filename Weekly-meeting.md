@@ -7,8 +7,9 @@ In some sort of priority order:
 
 1. 1.0 readiness
 2. valkey-k8s team and Maintainers policy (what do we need to establish a MAINTAINERS.md file)
-   a. Adding silvio and deepak back to valkey org
-   b. please check your 2fa status
+    - Adding silvio and deepak back to valkey org
+    - please check your 2fa status
+    - Joe's proposed MAINTAINERS.md doc: https://github.com/valkey-io/valkey-operator/pull/869
 3. 1.1 roadmapping
 4. v1.0.0-rc1 release
 5. Docker Hub: publishing operator image to it ( Bloodraven21 needs to work on it {please set aside sometime for it} ) 
