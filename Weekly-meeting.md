@@ -6,8 +6,15 @@ We typically have a weekly meeting every Thursday at 14:00 UTC.
 In some sort of priority order:
 
 1. 1.0 readiness
-1. valkey-k8s team and Maintainers policy (what do we need to establish a MAINTAINERS.md file)
-1. 1.1 roadmapping
+2. valkey-k8s team and Maintainers policy (what do we need to establish a MAINTAINERS.md file)
+   a. Adding silvio and deepak back to valkey org
+   b. please check your 2fa status
+3. 1.1 roadmapping
+4. v1.0.0-rc1 release
+5. Docker Hub: publishing operator image to it ( Bloodraven21 needs to work on it {please set aside sometime for it} ) 
+6. Data on K8s day at Kubecon EU 27 ( Should we present something )??
+7. what about the calls on 24th and 31st of december ( joe suggested that we can have the call on 24th like an office hour we did the week of valkeyconf, 31st need to be discussed )
+
 
 ## Past meetings
 
