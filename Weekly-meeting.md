@@ -7,17 +7,85 @@ In some sort of priority order:
 
 1. 1.0 readiness
 2. valkey-k8s team and Maintainers policy (what do we need to establish a MAINTAINERS.md file)
-    - Adding silvio and deepak back to valkey org
     - please check your 2fa status
     - Joe's proposed MAINTAINERS.md doc: https://github.com/valkey-io/valkey-operator/pull/869
 3. 1.1 roadmapping
-4. v1.0.0-rc1 release
-5. Docker Hub: publishing operator image to it ( Bloodraven21 needs to work on it {please set aside sometime for it} ) 
-6. Data on K8s day at Kubecon EU 27 ( Should we present something )??
-7. what about the calls on 24th and 31st of december ( joe suggested that we can have the call on 24th like an office hour we did the week of valkeyconf, 31st need to be discussed )
+4. Data on K8s day at Kubecon EU 27 ( Should we present something )??
 
 
 ## Past meetings
+
+### Tech call 2026-12-17 (14:00 UTC)
+
+#### Housekeeping
+- GitHub 2FA enforcement: Deepak was removed from the valkey-helm repo today because of the 2FA change and needs to be re-added. Daan's access on the operator was also affected. Ishan reminded everyone to check their passkeys and 2FA setup.
+- Holiday calls:
+  - 24 Dec: runs as office hours. Ishan will be there and will post to the meeting notes if anything comes up; otherwise it wraps early. Kyle, Joe and Bjorn are off; Daan is undecided.
+  - 31 Dec: cancelled.
+  - The main TSC call on 28 Dec is also cancelled.
+  - Next regular call: 7 Jan.
+- valkey-helm: no updates. Daan's batch of PRs has been reviewed and merged. Team focus is on the operator and its charts (operator and valkey-resources), so valkey-helm is effectively in feature freeze. Nothing new on the standalone chart.
+- Operator images on Docker Hub: Bjorn has taken over the publishing PR from Ishan.
+- KubeCon EU, Data on Kubernetes (DoK) Day:
+  - Sergey confirmed there is a DoK Day. Ishan, Joe and Kyle are attending.
+  - Options: a panel, or a regular session (two speakers max). CFP deadline is 10 Jan.
+  - Kyle supports submitting a panel and can help next week. Joe would rather not speak this year (day job commitments after GA) but is happy to advise. Daan has bandwidth to help or speak.
+  - Ishan has created a group for this and will add Daan. Ishan and Kyle will follow up async.
+ 
+#### Maintainer policy (Joe, [valkey-operator#869](https://github.com/valkey-io/valkey-operator/pull/869))
+- Problem: access is inconsistent across valkey-helm and valkey-operator, and some people with access are dormant. The project should have a small, active set of maintainers, and keep the list refreshed so new people are not blocked from joining.
+- First draft defines what being a maintainer means, separates maintainers from active contributors/committers (committers can review PRs, not just open them), and lists expectations. It references the Valkey org and core governance to avoid repeating them. The lists in the draft reflect current access. Dormant maintainers will be handled after the policy is agreed. Feedback welcome on the PR.
+- Kyle: use "emeritus" instead of "former maintainers", with a defined pathway back. Add an on-leave status (e.g. parental leave) that doesn't take up a slot and carries no expectations. Kyle will comment on the PR. Joe agreed.
+- Affiliation:
+  - Bjorn asked whether listing affiliation is a Linux Foundation rule. Kyle: no. The one-third-per-company rule exists only in Valkey core, to limit any one organization's influence, and isn't a concern here. Listing affiliation can be an anti-practice (people may not want to, e.g. after losing a job). Kyle prefers no rules unless needed.
+  - Ishan: contributors should be able to list themselves as "independent contributor" without naming their employer, as with the TSC.
+  - Joe: the affiliation field can probably be dropped. Bjorn: listing it can show that a company gives people time for the project.
+- Adopters: Joe suggested a list of adopters/users on the README or docs, since adoption by known companies carries more weight than maintainer affiliations. Daan pointed to CloudNativePG's `ADOPTERS.md` ([cloudnative-pg#10396](https://github.com/cloudnative-pg/cloudnative-pg/pull/10396/changes)): anyone can add themselves, and it's separate from maintainership. Kyle will raise an issue and PR ([valkey-operator#871](https://github.com/valkey-io/valkey-operator/issues/871)).
+- Daan's role: he isn't listed in the draft, can apparently approve in valkey-operator but isn't in the org, and is in the valkey-resources chart's maintainers YAML. He wants clarity so he can do due diligence on reviews. Joe: his contributions likely qualify him as a maintainer; the point of the policy is one standard across both repos.
+- Kyle (context): some in the project believe publishing the full maintainer list is a security risk, so there is no org-wide public list and GitHub teams are only visible to org members. Several people have maintainer access without knowing it. A manually maintained MAINTAINERS file makes sense.
+- valkey-helm access (Ishan shared screen): Bjorn write, Ishan admin (since yesterday), Joe write, MK Raven admin, Sadhar maintain, Sandeep some access, Daan none, Deepak removed by 2FA. Admins are the people who started the project. valkey-helm was started by MK Raven and Silvio; Ishan was added for redundancy because MK Raven has been dormant for about five months. Ishan: each repo needs at least two active admins.
+- Path to maintainership:
+  - Deepak: people who regularly attend, help shape the roadmap and review PRs should be considered for maintainership by a vote of existing maintainers. He also needs this to justify the work at his company.
+  - Joe: invite rather than auto-promote, since not everyone wants the responsibility; invite once existing maintainers agree with quorum.
+  - Kyle proposed a contributor ladder (common in Apache projects): documented, measurable criteria for each level (e.g. number of merged changes, reviews in the last 365 days), a vote at each step, and the ability to stop bad-faith candidates. Makes it deterministic rather than in-group/out-group, though it takes effort to get right.
+  - Joe likes metrics over vibes, if the Valkey org backs self-governance. Bjorn: look at lessons learned from Valkey core, which has many maintainers.
+  - Deepak: metrics matter more with many contributors. With few regular contributors, big decisions (e.g. CRD v2) should wait for key people like Joe. Tenure is a good signal; newcomers should gain access and weight in decisions gradually. Suggested a veto role.
+  - Joe acknowledged he shouldn't be a blocker; after 1.0 he will publish guidelines on what he looks for in CRD design.
+- Kyle expects contributor numbers to go up sharply after 1.0.
+- Discussion continues on 7 Jan.
+ 
+#### Valkey Operator: RC1
+- RC1 was released on 16 Dec. Thanks to everyone who contributed.
+- Upgrades:
+  - Joe upgraded his one cluster; it was seamless.
+  - Deepak is on 0.9 and working on upgrading to the RC.
+  - Daan got pushback on deploying an RC two days before his code freeze, but expects to deploy to engineering environments, including some high-traffic ones.
+- Nodes unreachable on pod roll (Joe): deleting a pod during a roll triggers a reconcile, which tries to scrape the missing pod, times out and emits a nodes-unreachable event. Root cause is how much logic depends on `pod.status.podIP`; the design to remove that is planned for 1.1. No data safety impact, just noise. Issues/PRs are already raised.
+- RC2:
+  - Daan: not worth it unless something major (e.g. data loss) turns up; put fixes straight into 1.0. Deepak: ship 1.0 with known limitations.
+  - Kyle: give testers a week or two in January (people need time, especially this time of year); if nothing comes back, cut 1.0 with confidence.
+  - Joe: any RC2 would not be before January. Leaning toward shipping 1.0 with documented known limitations.
+- Chaos testing (Bjorn): found one double-fault issue, where a crash while a worker node is unavailable can cause data loss. Daan: such edge cases are very hard to catch before running at scale (he found long-standing bugs of this kind in CloudNativePG). Agreed these can go to 1.1.
+- Adoption: Joe compared it to waiting for a patch release of Valkey core. Kyle disagreed: many people are waiting for 1.0 because policies block adopting Valkey without a 1.0 operator, so expect a lot of new bugs from new users. Ishan: a Nutanix user mentioned running their own operator, and others run alternative Redis operators.
+ 
+#### Release communications
+- 1.0 blog post: discussed before but no action items yet. Kyle (valkey.io blog editor): release posts take precedence over the backlog (some 9.2 content is still pending), with about a two-week turnaround, so start a draft before the end of the year or early in January. Daan and Edith offered to help (Edith co-authored the Helm blog with Silvio and Kyle).
+- Newsletter: the December edition is drafted and goes out automatically at the end of the month. Kyle could add the RC, but the open rate is low and most RC testers likely already follow the project. Most people won't run an RC anyway; the 1.0 blog post is what will bring them in.
+ 
+#### Support matrix and docs
+- Joe started the support matrix locally as part of the docs work; he'll pick it up the first week of January. The proposed layout is in an issue and was posted in Slack without pushback.
+- Bjorn ran most of the end-to-end tests across a range of Valkey and Kubernetes versions before RC1, via a CI job, and linked it on Joe's issue as an example.
+- Joe: consider a page on how the operator was developed and battle-tested, to reassure users.
+- Kyle: decide whether that is user docs (published to valkey.io) or developer docs (GitHub only); don't try to make it both.
+- Joe wants to keep everything under `docs`, with a developer-docs subfolder excluded from the valkey.io sync (via front matter or a directory that isn't scanned).
+ 
+#### Helm charts for the operator
+- Operator chart: Joe raised a draft of chart 1.0.0 today, to be published only with Operator 1.0. No RC chart: RC users can stay on chart 0.10, update the CRDs manually and swap the operator image tag (steps are in the RC upgrade notes).
+- Daan's exporter secure endpoint PR is ready for review (rebased, comments addressed). Not a 1.0 blocker since it's only Helm templating. Ishan will review once Daan rebases.
+- valkey-resources chart: work ongoing.
+ 
+#### Community
+- Valkey London Meetup, 9 Feb ([event page](https://ocgroups.dev/valkey/group/valkey-uk-lhr/event/sz7rsu4)), the first one. Edith invites everyone to register; Joe has been suggested as a speaker. Ishan has a DoK contact in London who can connect with Edith.
 
 ### Tech call 2026-12-10 (14:00 UTC)
 
