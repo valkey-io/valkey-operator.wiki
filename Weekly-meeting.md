@@ -15,10 +15,13 @@ In some sort of priority order:
 
 ## Past meetings
 
+### Tech call 2027-01-07 (14:00 UTC)
+
+
 ### Tech call 2026-12-31 (14:00 UTC)
 cancelled
 
-### Tech call 2026-12-17 (14:00 UTC)
+### Tech call 2026-12-24 (14:00 UTC)
 
 
 ### Tech call 2026-12-17 (14:00 UTC)
